@@ -303,10 +303,23 @@ The original application remains available at `/?view=classic` and on
 existing `?metric=` links. The analytics tag is disabled on localhost.
 
 The atlas reuses the project's county TopoJSON and six metric files.
-The school snapshot in public/data/atlas-schools.json covers 639 Chicago
-schools and six Roselle schools. Array index 1 means 2018–19 and index
-8 means 2025–26. Chicago enrollment is the CPS fall count. For Roselle
-the source is the Illinois Report Card. Staffing and adjusted capacity
-are partial CPS series. Empty values and suppressed results are not zero.
-Street tiles require internet access to OpenFreeMap. The local source and
-coverage panel documents the underlying records and comparability limits.
+Open `/?city=illinois` for the statewide median view, `/?schools=17019`
+for Champaign County schools or `/?school=010010010260001` for a profile.
+
+The 2025–26 snapshot in public/data/atlas-schools.json contains 4,536
+listings across 102 counties. This includes 3,828 Illinois Report Card
+schools plus directory-only entities such as special programs, alternative
+sites and co-locations. Listings do not represent unique buildings. The
+2026–27 CPS roster remains available, so schools may reflect different years.
+Locations use NCES EDGE 2025–26, CPS School Locator, Esri and Census
+address matches. School records are linked by RCDTS and NCES identifiers
+using the ISBE directory and the earlier CPS crosswalk. County is assigned
+by NCES where possible, otherwise by directory or CPS location.
+
+Array indexes 1 through 8 mean 2018–19 through 2025–26. Financial and test
+results are from ISBE. Chicago roster enrollment is the CPS fall count.
+Elsewhere enrollment uses the state report cards. Staffing and utilization
+are partial CPS series. Missing and suppressed results are not zero.
+County medians exclude missing values and weight schools equally.
+Proficiency standards changed in 2024–25. No 2019–20 state proficiency
+rates are available. Street tiles require internet access to OpenFreeMap.

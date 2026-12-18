@@ -63,9 +63,9 @@ export async function startAtlas(root) {
       '#27505d',
       '#28726f',
       '#439788',
-      '#80c2a0',
-      '#c8e8ae',
-      '#f7cd7b',
+      '#5fb6a2',
+      '#83d3bd',
+      '#b5f2dc',
     ],
     hex = (x) =>
       x
@@ -98,7 +98,39 @@ export async function startAtlas(root) {
     timer = null,
     online = false,
     cut = [],
-    userMode = false;
+    countyScope = '';
+  const illinois = counties.filter((f) => f.properties.STUSPS === 'IL');
+  const byCounty = new Map(illinois.map((f) => [f.properties.GEOID, []]));
+  for (const s of schools) byCounty.get(s.county).push(s);
+  let summaryMetric = null;
+  // Only an explicit statewide overview opens the county summary.
+  // Once school markers appear, zooming out must keep the active profile.
+  let countySummary = false;
+  const grouped = () => countySummary;
+  const currentRows = () =>
+    countyScope
+      ? byCounty.get(countyScope)
+      : city === 'Illinois'
+        ? schools
+        : schools.filter((s) =>
+            city === 'Chicago'
+              ? s.city === 'Chicago'
+              : city === 'Roselle'
+                ? s.city === 'Roselle'
+                : ['Chicago', 'Roselle'].includes(s.city),
+          );
+  function totals(id) {
+    const rows = byCounty.get(id);
+    const values = rows
+      .map((s) => value(s, summaryMetric || height))
+      .filter((v) => v != null)
+      .sort((a, b) => a - b);
+    const mid = Math.floor(values.length / 2);
+    const median = values.length
+      ? (values[mid] + values[Math.floor((values.length - 1) / 2)]) / 2
+      : null;
+    return {count: values.length, median};
+  }
   const map = new maplibregl.Map({
     container: 'map',
     center: [-98.4, 38.1],
@@ -145,6 +177,19 @@ export async function startAtlas(root) {
   }
   function tip(d) {
     if (!d) return null;
+    if (d.properties && local) {
+      const {count, median} = totals(d.properties.GEOID);
+      return {
+        text:
+          name(d) +
+          ' · ' +
+          count +
+          ' reporting\nMedian ' +
+          schoolNames[summaryMetric || height].toLowerCase() +
+          ' · ' +
+          unit(median, summaryMetric || height),
+      };
+    }
     if (d.properties)
       return {text: name(d) + ' · ' + cv(d.properties.v[metric])};
     return {
@@ -162,6 +207,8 @@ export async function startAtlas(root) {
     interleaved: false,
     getTooltip: ({object}) => tip(object),
     onClick: ({object}) => {
+      if (object?.properties && local)
+        return countySchools(object.properties.GEOID);
       if (object) {
         selection = object;
         detail();
@@ -248,14 +295,53 @@ export async function startAtlas(root) {
       overlay.setProps({layers});
       return;
     }
-    let scale = 2 ** (11.7 - map.getZoom()),
+    if (grouped()) {
+      const summary = new Map(
+        illinois.map((f) => [f.properties.GEOID, totals(f.properties.GEOID)]),
+      );
+      const sortedValues = Array.from(summary.values(), (v) => v.median)
+        .filter((v) => v != null)
+        .sort((a, b) => a - b);
+      cut = Array.from(
+        {length: 6},
+        (_, j) => sortedValues[Math.floor((sortedValues.length * (j + 1)) / 7)],
+      );
+      overlay.setProps({
+        layers: [
+          new GeoJsonLayer({
+            id: 'school-counties',
+            data: illinois,
+            pickable: true,
+            autoHighlight: true,
+            getLineColor: [13, 39, 42],
+            lineWidthMinPixels: 1,
+            getFillColor: (f) => {
+              const v = summary.get(f.properties.GEOID).median;
+              return hex(
+                v == null ? gray : mapColor[cut.filter((c) => v > c).length],
+              );
+            },
+            updateTriggers: {getFillColor: [year, height, summaryMetric]},
+          }),
+        ],
+      });
+      return;
+    }
+    const visible = schools;
+    const sparse = countyScope && byCounty.get(countyScope).length < 120;
+    let scale =
+        2 ** (11.7 - map.getZoom()) *
+        Math.max(
+          sparse ? 0.83 : 0.48,
+          Math.min(1, 2 ** (map.getZoom() - 11.3)),
+        ),
       z = (d) =>
         (value(d, height) || 0) *
         scale *
         {cost: 0.015, en: 0.53, staff: 5}[height],
       focus = selection && !selection.properties ? [selection] : [];
-    let list = schools.filter((d) => value(d, height) > 0),
-      nodata = schools.filter((d) => !value(d, height));
+    let list = visible.filter((d) => value(d, height) > 0),
+      nodata = visible.filter((d) => !value(d, height));
     overlay.setProps({
       layers: [
         new ColumnLayer({
@@ -295,7 +381,7 @@ export async function startAtlas(root) {
           id: 'labels',
           data:
             map.getZoom() > 10.7
-              ? [...schools.filter((d) => d.ros && d !== selection), ...focus]
+              ? [...visible.filter((d) => d.ros && d !== selection), ...focus]
               : focus,
           getPosition: (d) => [...pos(d), z(d)],
           getText: (d) => d.short,
@@ -355,13 +441,17 @@ export async function startAtlas(root) {
         ['USA', 'USA'],
         ['Chicago', 'Chicago'],
         ['Roselle', 'Roselle'],
-        ['Both', 'Both'],
+        ['Illinois', 'Illinois'],
       ]
         .map(([k, v]) => btn(v, "go('" + k + "')", city === k))
         .join('') +
       (local ? btn(map.getPitch() > 5 ? '2D' : '3D', 'tilt()') : '');
     $('tools').innerHTML = local
-      ? '<small>Education &nbsp; / &nbsp; Illinois</small><h1>Public schools</h1><p>Chicago & Roselle</p><hr><small>Column height</small>' +
+      ? '<small>Education &nbsp; / &nbsp; Illinois</small><h1>Public schools</h1><p>' +
+        safe(countyScope ? geo(countyScope).properties.NAMELSAD : city) +
+        ' · ' +
+        fmt(currentRows().length) +
+        ' listings</p><hr><small>Column height</small>' +
         ['cost', 'en', 'staff']
           .map((k) =>
             btn(schoolNames[k], "measure('" + k + "')", height === k, 'choice'),
@@ -398,6 +488,7 @@ export async function startAtlas(root) {
         '<hr><small>About this layer</small><p>' +
         safe(meta[metric][2]) +
         '</p><hr><small>Explore Illinois</small>' +
+        btn('All Illinois schools →', "go('Illinois')", false, 'choice') +
         btn('Cook County →', "county(\'17031\')", false, 'choice') +
         btn('DuPage County →', "county(\'17043\')", false, 'choice');
     $('tools').innerHTML +=
@@ -409,6 +500,24 @@ export async function startAtlas(root) {
   function legend() {
     $('year').textContent = years[year];
     $('slider').value = year;
+    if (grouped() && !cut.some((v) => v != null)) {
+      $('legend').textContent =
+        'No reported values for this year. Choose a different measure or year.';
+      return;
+    }
+    if (grouped()) {
+      $('legend').innerHTML =
+        '<small>County median · ' +
+        schoolNames[summaryMetric || height] +
+        '</small><div class=ramp>' +
+        mapColor.map((c) => '<i style="background:' + c + '"></i>').join('') +
+        '</div><div class=row><span>≤ ' +
+        unit(cut[0], summaryMetric || height) +
+        '</span><span>&gt; ' +
+        unit(cut[5], summaryMetric || height) +
+        '</span></div>Choose a county for school columns';
+      return;
+    }
     $('legend').innerHTML = local
       ? '<small>Height · ' +
         schoolNames[height] +
@@ -474,19 +583,27 @@ export async function startAtlas(root) {
             j === metric ? '' : line(t + ' · ' + meta[j][1], cv(p.v[j], j)),
           )
           .join('');
+      if (byCounty.has(p.GEOID))
+        h += btn(
+          'Explore ' + byCounty.get(p.GEOID).length + ' school listings →',
+          "countySchools('" + p.GEOID + "')",
+          false,
+          'action',
+        );
       if (p.GEOID === '17031')
         h += btn('Chicago schools →', "go('Chicago')", false, 'action');
       if (['17031', '17043'].includes(p.GEOID))
         h += btn('Roselle schools →', "go('Roselle')", false, 'action');
-      else
-        h +=
-          '<p style="margin-top:12px">School coverage is limited to Chicago and Roselle.</p>';
+      else if (!byCounty.has(p.GEOID))
+        h += '<p>School records are available for Illinois.</p>';
     } else {
       let vs = years.map((_, j) => value(d, height, j)).slice(1, 9),
         max = Math.max(1, ...vs);
       h +=
         '<small>' +
-        (d.ros ? 'Roselle' : 'Chicago') +
+        safe(d.city) +
+        ' · ' +
+        safe(geo(d.county).properties.NAMELSAD) +
         ' &nbsp; / &nbsp; ' +
         years[year] +
         '</small><h2>' +
@@ -554,11 +671,13 @@ export async function startAtlas(root) {
   }
   function measure(k) {
     height = k;
+    summaryMetric = null;
     panels();
     layout();
   }
   function shade(k) {
     color = k;
+    summaryMetric = grouped() ? k : null;
     panels();
     layout();
   }
@@ -596,7 +715,7 @@ export async function startAtlas(root) {
       return;
     }
     if (j === 3) {
-      if (!local) go('Chicago');
+      if (!local) go('Illinois');
       else if (mobile()) {
         $('tools').hidden = !$('tools').hidden;
         return;
@@ -618,7 +737,15 @@ export async function startAtlas(root) {
     if (mobile()) panels();
     else $('tools').hidden = false;
   }
-  function go(k) {
+  function countySchools(id) {
+    if (!byCounty.has(id)) return;
+    go('Illinois', id);
+  }
+  function go(k, scope = '') {
+    countyScope = scope;
+    countySummary = k === 'Illinois' && !scope;
+    summaryMetric = null;
+    if (k !== 'USA' && k !== 'Chicago' && color === 'use') color = 'math';
     stop();
     panels();
     $('dialog').close();
@@ -631,7 +758,27 @@ export async function startAtlas(root) {
       homeView();
     } else {
       street();
-      if (k === 'Chicago')
+      if (k === 'Illinois') {
+        const rows = currentRows();
+        map.fitBounds(
+          rows
+            .map(pos)
+            .reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds()),
+          {
+            duration: 0,
+            padding: {
+              top: 80,
+              bottom: mobile() ? 176 : 162,
+              left: 52,
+              right: 52,
+            },
+            pitch: 0,
+            bearing: 0,
+            maxZoom: 13,
+          },
+        );
+        if (scope) map.setPitch(44);
+      } else if (k === 'Chicago')
         map.jumpTo({
           center: [-87.688, 41.865],
           zoom: 11.55,
@@ -684,7 +831,10 @@ export async function startAtlas(root) {
   }
   function school(id) {
     let d = find(id);
-    go(d.ros ? 'Roselle' : 'Chicago');
+    go(
+      ['Chicago', 'Roselle'].includes(d.city) ? d.city : 'Illinois',
+      ['Chicago', 'Roselle'].includes(d.city) ? '' : d.county,
+    );
     selection = d;
     map.jumpTo({
       center: pos(d),
@@ -709,16 +859,19 @@ export async function startAtlas(root) {
   }
   function schoolRow(d) {
     return btn(
-      '<span>' + unit(value(d, height), height) + '</span>' + safe(d.short),
+      '<span>' +
+        unit(value(d, height), height) +
+        '</span>' +
+        safe(d.short) +
+        ' · ' +
+        safe(d.city),
       "school('" + d.id + "')",
       false,
       'schoolrow',
     );
   }
   function browse() {
-    let rows = schools.filter(
-      (s) => city === 'Both' || (city === 'Roselle') === !!s.ros,
-    );
+    let rows = [...currentRows()];
     modal(
       '<small>' +
         years[year] +
@@ -773,14 +926,14 @@ export async function startAtlas(root) {
               '</p>',
           )
           .join('') +
-        '<h2>School records</h2><p>639 Chicago and 6 Roselle schools, shown at current locations. Closed schools are excluded. Shared sites may overlap. Lake Park combines both campuses. Roselle uses state enrollment. Chicago uses fall 20th-day counts. Column height is linear within each view and scales with zoom. Rates are nominal.</p><p>Staffing is limited to 22 matched CPS schools. Utilization uses CPS adjusted ratings in the last two years only. Gray columns lack a color measure. The state changed proficiency standards in 2024–25. Avoid comparing across that break. No 2019–20 proficiency results.</p><p><a href="https://www.isbe.net/Pages/Illinois-State-Report-Card-Data.aspx" target="_blank">Illinois Report Card</a> · <a href="https://www.cps.edu/about/district-data/demographics/" target="_blank">CPS enrollment</a> · <a href="https://www.cps.edu/services-and-supports/school-facilities/facility-standards/" target="_blank">Facilities</a> · <a href="https://www.cps.edu/about/finance/employee-position-files/" target="_blank">Staffing</a></p><p>Heights adjust to zoom. Zoom in near Chicago to transition to schools, or use the city buttons. Drag with the right mouse button to tilt. CPS School Locator, schools.ateya.org ID crosswalk, City of Chicago, Esri, OpenFreeMap, OpenMapTiles and OpenStreetMap contributors.</p>',
+        '<h2>School records</h2><p>2025–26 statewide snapshot. 4,536 listings across 102 counties. The statewide map shows the median of the last measure selected. Click a county for individual school columns. 3,828 Illinois Report Card schools and additional public directory listings, including specialized programs. Sites can move or close. The map uses NCES EDGE locations, CPS points and address matches. County shading shows unweighted school medians for the selected year, excluding missing data. <a href="https://nces.ed.gov/programs/edge/Geographic/SchoolLocations" target="_blank">NCES</a> · <a href="https://www.isbe.net/pages/data-analysis-directories.aspx" target="_blank">ISBE directories</a>. Shared sites may overlap. Lake Park combines both campuses. Enrollment comes from Illinois report cards except for schools matched to the CPS fall roster. Column height is linear within each view and scales with zoom. Rates are nominal.</p><p>Staffing is limited to 22 matched CPS schools. Utilization uses CPS adjusted ratings in the last two years only. Gray columns lack a color measure. The state changed proficiency standards in 2024–25. Avoid comparing across that break. No 2019–20 proficiency results.</p><p><a href="https://www.isbe.net/Pages/Illinois-State-Report-Card-Data.aspx" target="_blank">Illinois Report Card</a> · <a href="https://www.cps.edu/about/district-data/demographics/" target="_blank">CPS enrollment</a> · <a href="https://www.cps.edu/services-and-supports/school-facilities/facility-standards/" target="_blank">Facilities</a> · <a href="https://www.cps.edu/about/finance/employee-position-files/" target="_blank">Staffing</a></p><p>Heights adjust to zoom. Zooming out keeps schools visible. Select Illinois for county medians or USA for the national map. Drag with the right mouse button to tilt. CPS School Locator, schools.ateya.org ID crosswalk, City of Chicago, Esri, OpenFreeMap, OpenMapTiles and OpenStreetMap contributors.</p>',
     );
   }
   $('search').oninput = () => {
     let q = $('search').value.trim().toLowerCase(),
       out = '';
     if (q) {
-      for (let k of ['Chicago', 'Roselle'])
+      for (let k of ['Illinois', 'Chicago', 'Roselle'])
         if (k.toLowerCase().startsWith(q))
           out += btn(k + ' · Schools', "go('" + k + "')");
       let match = counties
@@ -801,7 +954,18 @@ export async function startAtlas(root) {
         .join('');
       out += schools
         .filter((d) =>
-          [d.short, d.n, d.area, d.id, d.zip, d.addr, d.gov]
+          [
+            d.short,
+            d.n,
+            d.city,
+            d.area,
+            d.id,
+            d.rcdts,
+            d.nces,
+            d.zip,
+            d.addr,
+            d.gov,
+          ]
             .join(' ')
             .toLowerCase()
             .includes(q),
@@ -856,31 +1020,44 @@ export async function startAtlas(root) {
     go('USA');
   };
   map.on('zoom', () => {
-    if (local) paint();
+    if (local) {
+      if (countySummary && map.getZoom() >= 8.2) countySummary = false;
+      if (!grouped()) summaryMetric = null;
+      paint();
+      legend();
+    }
   });
+  function inside(geometry, x, y) {
+    const polygons =
+      geometry.type === 'Polygon'
+        ? [geometry.coordinates]
+        : geometry.coordinates;
+    return polygons.some(([ring]) => {
+      let contained = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [a, b] = ring[i],
+          [c, d] = ring[j];
+        if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a)
+          contained = !contained;
+      }
+      return contained;
+    });
+  }
   map.on('zoomend', (e) => {
     if (!e.originalEvent && !e.manual) return;
     let {lng, lat} = map.getCenter();
     if (
       !local &&
       map.getZoom() > 9 &&
-      lng > -88.25 &&
-      lng < -87.45 &&
-      lat > 41.55 &&
-      lat < 42.16
+      illinois.some((f) => inside(f.geometry, lng, lat))
     ) {
       local = true;
-      city = lng < -87.94 ? 'Roselle' : 'Chicago';
+      city = 'Illinois';
+      countyScope = '';
+      color = 'math';
       selection = null;
       tab = 3;
       street();
-      layout();
-    } else if (local && map.getZoom() < 7.5) {
-      stop();
-      local = false;
-      tab = 0;
-      city = 'County';
-      selection = null;
       layout();
     }
   });
@@ -893,6 +1070,7 @@ export async function startAtlas(root) {
     tilt,
     go,
     county,
+    countySchools,
     school,
     browse,
     story,
@@ -918,6 +1096,8 @@ export async function startAtlas(root) {
   const q = new URLSearchParams(location.search);
   if (find(q.get('school'))) school(q.get('school'));
   else if (geo(q.get('county'))) county(q.get('county'));
+  else if (byCounty.has(q.get('schools'))) countySchools(q.get('schools'));
+  else if (q.get('city') === 'illinois') go('Illinois');
   else if (q.get('city') === 'roselle') go('Roselle');
   else if (q.get('city') === 'chicago') go('Chicago');
 }
