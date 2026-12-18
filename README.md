@@ -293,3 +293,20 @@ Before deployment:
   `contact_method`.
 - Verify `reports.markstruck.com` as a sending domain in Resend and add its API
   key as the `RESEND_API_KEY` secret on the email sender Worker.
+
+## Atlellan local atlas
+
+Run `npm run dev -- --host 127.0.0.1` and open the URL Vite prints.
+The root opens the new atlas. Use `/?city=chicago`, `/?city=roselle`,
+`/?county=17031`, or `/?school=610334` for a starting location.
+The original application remains available at `/?view=classic` and on
+existing `?metric=` links. The analytics tag is disabled on localhost.
+
+The atlas reuses the project's county TopoJSON and six metric files.
+The school snapshot in public/data/atlas-schools.json covers 639 Chicago
+schools and six Roselle schools. Array index 1 means 2018–19 and index
+8 means 2025–26. Chicago enrollment is the CPS fall count. For Roselle
+the source is the Illinois Report Card. Staffing and adjusted capacity
+are partial CPS series. Empty values and suppressed results are not zero.
+Street tiles require internet access to OpenFreeMap. The local source and
+coverage panel documents the underlying records and comparability limits.

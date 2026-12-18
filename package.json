@@ -23,7 +23,9 @@
   "dependencies": {
     "@deck.gl/core": "^9.1.14",
     "@deck.gl/layers": "^9.1.14",
+    "@deck.gl/mapbox": "9.3.10",
     "@types/geojson": "^7946.0.16",
+    "maplibre-gl": "5.6.2",
     "topojson-client": "^3.1.0"
   },
   "devDependencies": {
