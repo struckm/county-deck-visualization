@@ -1,3 +1,4 @@
+import {dashboard} from './dashboard';
 import type {
   AnalyticsRow,
   AnalyticsSection,
@@ -10,6 +11,7 @@ interface ServiceBinding {
 }
 
 interface Env {
+  DASHBOARD_TOKEN?: string;
   GA_PROPERTY_ID: string;
   GA_CLIENT_EMAIL: string;
   GA_PRIVATE_KEY: string;
@@ -392,8 +394,64 @@ export async function handleOnDemand(
   }
 }
 
+async function realtime(env: Env) {
+  const token = await getAccessToken(env);
+  async function query(dimensions: string[], metrics: string[], limit = 30) {
+    const response = await fetch(
+      `https://analyticsdata.googleapis.com/v1beta/properties/${env.GA_PROPERTY_ID}:runRealtimeReport`,
+      {
+        method: 'POST',
+        headers: {authorization: 'Bearer ' + token, 'content-type': 'application/json'},
+        body: JSON.stringify({
+          dimensions: dimensions.map(name => ({name})),
+          metrics: metrics.map(name => ({name})),
+          minuteRanges: [{startMinutesAgo: 29, endMinutesAgo: 0}],
+          limit: String(limit),
+          orderBys: [{metric: {metricName: metrics[0]}, desc: true}],
+        }),
+      },
+    );
+    if (!response.ok) throw new Error('GA4 report failed');
+    return parseRows(await response.json() as GaReportResponse);
+  }
+  // Distinct users cannot be summed across overlapping time or location rows.
+  const [total, minutes, places, devices, events] = await Promise.all([
+    query([], ['activeUsers', 'screenPageViews', 'eventCount']),
+    query(['minutesAgo'], ['screenPageViews']),
+    query(['city', 'country'], ['activeUsers'], 10),
+    query(['deviceCategory'], ['activeUsers']),
+    query(['eventName'], ['eventCount'], 10),
+  ]);
+  return {at: Date.now(), total: total[0]?.metrics ?? {}, minutes, places, devices, events};
+}
+
+export async function handleDashboard(request: Request, env: Env, read = realtime) {
+  const headers = {
+    'Cache-Control': 'private, no-store',
+    'X-Robots-Tag': 'noindex, nofollow',
+    'Referrer-Policy': 'no-referrer',
+    'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+  };
+  if (request.method !== 'GET') return new Response(null, {status: 405, headers});
+  if (new URL(request.url).pathname === '/dashboard') {
+    return new Response(dashboard, {headers: {...headers, 'Content-Type': 'text/html; charset=utf-8'}});
+  }
+  const auth = request.headers.get('Authorization') || '';
+  if (!auth.startsWith('Bearer ') || !await tokensMatch(auth.slice(7), env.DASHBOARD_TOKEN || '')) {
+    return new Response(null, {status: 401, headers});
+  }
+  try {
+    return Response.json(await read(env), {headers});
+  } catch {
+    return Response.json({error: 'GA4 unavailable'}, {status: 502, headers});
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const path = new URL(request.url).pathname;
+    if (path === '/dashboard' || path === '/realtime') return handleDashboard(request, env);
     return handleOnDemand(request, env);
   },
 

@@ -356,3 +356,16 @@ excluded. Totals are for the mapped cohort, not historical state totals.
 Year index 1 is 2018–19 and 7 is 2024–25. Test order is ELA, math,
 science. Blanks and suppressed scores never count as zero. Definitions
 vary by state and year. Staffing and utilization remain CPS-only.
+
+### Visitor dashboard
+
+The collector serves `/dashboard` and a read-only `GET /realtime` endpoint.
+Run `npx wrangler dev -c wrangler.analytics-collector.jsonc --local --port 8787`
+and open http://127.0.0.1:8787/dashboard. Preview sample data works offline.
+Live mode uses the existing GA4 collector credentials and a separate, high-entropy
+`DASHBOARD_TOKEN` Worker secret. Set it with
+`npx wrangler secret put DASHBOARD_TOKEN -c wrangler.analytics-collector.jsonc`
+and deploy the collector with `npm run deploy:analytics:collector`.
+Use the collector's HTTPS /dashboard URL, never put the key in a URL.
+The dashboard keeps the key in tab memory and refreshes while visible.
+The 30-minute user total is a separate GA4 query, not a sum of city counts.
