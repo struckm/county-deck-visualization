@@ -99,9 +99,35 @@ export async function startAtlas(root) {
     online = false,
     cut = [],
     countyScope = '';
-  const illinois = counties.filter((f) => f.properties.STUSPS === 'IL');
-  const byCounty = new Map(illinois.map((f) => [f.properties.GEOID, []]));
+  const regions = {
+    IL: {name: 'Illinois', prefix: '17', last: 8},
+    NY: {name: 'New York', prefix: '36', last: 7},
+    CA: {name: 'California', prefix: '06', last: 7},
+    FL: {name: 'Florida', prefix: '12', last: 7},
+  };
+  const codes = Object.keys(regions);
+  const regionFor = (id) => codes.find(k => id.startsWith(regions[k].prefix));
+  const supported = counties.filter(f => codes.includes(f.properties.STUSPS));
+  const byCounty = new Map(supported.map(f => [f.properties.GEOID, []]));
   for (const s of schools) byCounty.get(s.county).push(s);
+  for (const k of codes) {
+    regions[k].rows = schools.filter(d => d.county.startsWith(regions[k].prefix));
+    regions[k].counties = supported.filter(f => f.properties.STUSPS === k);
+  }
+  let state = 'IL';
+  function activate(k) {
+    if (state !== k) {
+      if (year >= regions[state].last || year > regions[k].last) year = regions[k].last;
+      state = k;
+    }
+    if (k !== 'IL') {
+      if (height === 'staff') height = 'cost';
+      if (color === 'use') color = 'math';
+    }
+    $('slider').max = regions[k].last;
+    $('ticks').innerHTML = years.slice(1, regions[k].last + 1)
+      .map(y => '<span>' + y.slice(0, 4) + '</span>').join('');
+  }
   let summaryMetric = null;
   // Only an explicit statewide overview opens the county summary.
   // Once school markers appear, zooming out must keep the active profile.
@@ -110,15 +136,9 @@ export async function startAtlas(root) {
   const currentRows = () =>
     countyScope
       ? byCounty.get(countyScope)
-      : city === 'Illinois'
-        ? schools
-        : schools.filter((s) =>
-            city === 'Chicago'
-              ? s.city === 'Chicago'
-              : city === 'Roselle'
-                ? s.city === 'Roselle'
-                : ['Chicago', 'Roselle'].includes(s.city),
-          );
+      : ['Chicago', 'Roselle'].includes(city)
+        ? regions.IL.rows.filter(s => s.city === city)
+        : regions[state].rows;
   function totals(id) {
     const rows = byCounty.get(id);
     const values = rows
@@ -165,7 +185,7 @@ export async function startAtlas(root) {
     }
     if (k === 'change')
       return +d.en[2] && d.en[j] !== '' ? 100 * (+d.en[j] / d.en[2] - 1) : null;
-    let v = parseFloat(d[k][j]);
+    let v = parseFloat(d[k]?.[j]);
     return Number.isFinite(v) ? v : null;
   }
   function unit(v, k) {
@@ -297,7 +317,7 @@ export async function startAtlas(root) {
     }
     if (grouped()) {
       const summary = new Map(
-        illinois.map((f) => [f.properties.GEOID, totals(f.properties.GEOID)]),
+        regions[state].counties.map((f) => [f.properties.GEOID, totals(f.properties.GEOID)]),
       );
       const sortedValues = Array.from(summary.values(), (v) => v.median)
         .filter((v) => v != null)
@@ -310,7 +330,7 @@ export async function startAtlas(root) {
         layers: [
           new GeoJsonLayer({
             id: 'school-counties',
-            data: illinois,
+            data: regions[state].counties,
             pickable: true,
             autoHighlight: true,
             getLineColor: [13, 39, 42],
@@ -327,7 +347,7 @@ export async function startAtlas(root) {
       });
       return;
     }
-    const visible = schools;
+    const visible = regions[state].rows;
     const sparse = countyScope && byCounty.get(countyScope).length < 120;
     let scale =
         2 ** (11.7 - map.getZoom()) *
@@ -439,30 +459,29 @@ export async function startAtlas(root) {
     $('view').innerHTML =
       [
         ['USA', 'USA'],
-        ['Chicago', 'Chicago'],
-        ['Roselle', 'Roselle'],
-        ['Illinois', 'Illinois'],
+        ...codes.map(k => [k, innerWidth < 1080 ? k : regions[k].name]),
+        ...(state === 'IL' ? [['Chicago', 'Chicago'], ['Roselle', 'Roselle']] : []),
       ]
-        .map(([k, v]) => btn(v, "go('" + k + "')", city === k))
+        .map(([k, v]) => btn(v, "go('" + k + "')", city === k || (local && state === k && !['Chicago', 'Roselle'].includes(city))))
         .join('') +
       (local ? btn(map.getPitch() > 5 ? '2D' : '3D', 'tilt()') : '');
     $('tools').innerHTML = local
-      ? '<small>Education &nbsp; / &nbsp; Illinois</small><h1>Public schools</h1><p>' +
-        safe(countyScope ? geo(countyScope).properties.NAMELSAD : city) +
+      ? '<small>Education &nbsp; / &nbsp; ' + regions[state].name + '</small><h1>Public schools</h1><p>' +
+        safe(countyScope ? geo(countyScope).properties.NAMELSAD : regions[city]?.name || city) +
         ' · ' +
         fmt(currentRows().length) +
         ' listings</p>' +
-        (grouped() ? btn('3D schools', "go('Illinois')", false, 'choice') :
+        (grouped() ? btn('3D schools', "go('" + state + "')", false, 'choice') :
           btn('County medians', 'overview()', false, 'choice')) +
         '<hr><small>Column height</small>' +
-        ['cost', 'en', 'staff']
+        (state === 'IL' ? ['cost', 'en', 'staff'] : ['cost', 'en'])
           .map((k) =>
             btn(schoolNames[k], "measure('" + k + "')", height === k, 'choice'),
           )
           .join('') +
         '<hr><small>Column color</small>' +
         actions(
-          ['use', 'math', 'ela', 'science', 'change'].map((k) => [
+          ['use', 'math', 'ela', 'science', 'change'].filter(k => k !== 'use' || state === 'IL').map((k) => [
             k,
             schoolNames[k],
           ]),
@@ -474,10 +493,10 @@ export async function startAtlas(root) {
           ? 'CPS ratings available for 2024–25 and 2025–26.'
           : color === 'change'
             ? 'Change since fall 2019.'
-            : 'Percent proficient. Standards changed in 2024–25.') +
+            : {IL:'Percent proficient. Standards changed in 2024–25.', NY:'Grades 3–8 proficiency. Science covers tested grades only.', CA:'CAASPP · standard met or exceeded.', FL:'Florida School Grades · achievement by subject.'}[state]) +
         '</p><hr>' +
         btn('Browse schools →', 'browse()', false, 'choice') +
-        btn('Compare spending', 'story()', false, 'choice')
+        (state === 'IL' ? btn('Compare spending', 'story()', false, 'choice') : '')
       : '<small>United States &nbsp; / &nbsp; Counties</small><h1>' +
         metrics[metric] +
         '</h1><p>' +
@@ -490,7 +509,8 @@ export async function startAtlas(root) {
           .join('') +
         '<hr><small>About this layer</small><p>' +
         safe(meta[metric][2]) +
-        '</p><hr><small>Explore Illinois</small>' +
+        '</p><hr><small>Explore schools</small>' +
+        codes.slice(1).map(k => btn(regions[k].name + ' schools →', "go('" + k + "')", false, 'choice')).join('') +
         btn('All Illinois schools →', "go('Illinois')", false, 'choice') +
         btn('Cook County →', "county(\'17031\')", false, 'choice') +
         btn('DuPage County →', "county(\'17043\')", false, 'choice');
@@ -598,9 +618,9 @@ export async function startAtlas(root) {
       if (['17031', '17043'].includes(p.GEOID))
         h += btn('Roselle schools →', "go('Roselle')", false, 'action');
       else if (!byCounty.has(p.GEOID))
-        h += '<p>School records are available for Illinois.</p>';
+        h += '<p>School records cover Illinois, New York, California and Florida.</p>';
     } else {
-      let vs = years.map((_, j) => value(d, height, j)).slice(1, 9),
+      let vs = years.map((_, j) => value(d, height, j)).slice(1, regions[state].last + 1),
         max = Math.max(1, ...vs);
       h +=
         '<small>' +
@@ -640,8 +660,8 @@ export async function startAtlas(root) {
               ')"></button>',
           )
           .join('') +
-        '</div><div class="row muted"><span>2018–19</span><span>2025–26</span></div><hr>' +
-        ['cost', 'en', 'staff', 'use']
+        '</div><div class="row muted"><span>2018–19</span><span>' + years[regions[state].last] + '</span></div><hr>' +
+        (state === 'IL' ? ['cost', 'en', 'staff', 'use'] : ['cost', 'en'])
           .map((k) => line(schoolNames[k], unit(value(d, k), k)))
           .join('') +
         '<br><small>State proficiency</small>' +
@@ -656,6 +676,10 @@ export async function startAtlas(root) {
           )
           .join('') +
         '<p style="margin-top:12px" class=muted>' +
+        (d.flagged?.[year] ? 'Reported ' + unit(d.flagged[year], 'cost') +
+          ' per pupil. Outside the California review range, excluded from map and medians. ' : '') +
+        (state === 'NY' ? 'ELA and math cover grades 3–8. Science: ' +
+          (year === 5 ? 'grade 8' : year >= 6 ? 'grades 5 and 8' : 'grades 4 and 8') + '. ' : '') +
         safe(d.note || '') +
         ' Dashes indicate missing records.</p>';
     }
@@ -685,7 +709,7 @@ export async function startAtlas(root) {
     layout();
   }
   function tilt() {
-    if (grouped()) return go('Illinois');
+    if (grouped()) return go(state);
     map.easeTo({pitch: map.getPitch() > 5 ? 0 : 52});
     map.once('moveend', layout);
   }
@@ -719,7 +743,7 @@ export async function startAtlas(root) {
       return;
     }
     if (j === 3) {
-      if (!local) go('Illinois');
+      if (!local) go(state);
       else if (mobile()) {
         $('tools').hidden = !$('tools').hidden;
         return;
@@ -743,12 +767,14 @@ export async function startAtlas(root) {
   }
   function countySchools(id) {
     if (!byCounty.has(id)) return;
-    go('Illinois', id);
+    go(regionFor(id), id);
   }
   function overview() {
-    go('Illinois', '', true);
+    go(state, '', true);
   }
   function go(k, scope = '', summary = false) {
+    if (k === 'Illinois') k = 'IL';
+    if (k !== 'USA') activate(codes.includes(k) ? k : 'IL');
     countyScope = scope;
     countySummary = summary;
     summaryMetric = null;
@@ -765,7 +791,7 @@ export async function startAtlas(root) {
       homeView();
     } else {
       street();
-      if (k === 'Illinois') {
+      if (codes.includes(k)) {
         const rows = currentRows();
         map.fitBounds(
           rows
@@ -839,8 +865,8 @@ export async function startAtlas(root) {
   function school(id) {
     let d = find(id);
     go(
-      ['Chicago', 'Roselle'].includes(d.city) ? d.city : 'Illinois',
-      ['Chicago', 'Roselle'].includes(d.city) ? '' : d.county,
+      regionFor(d.county) === 'IL' && ['Chicago', 'Roselle'].includes(d.city) ? d.city : regionFor(d.county),
+      regionFor(d.county) === 'IL' && ['Chicago', 'Roselle'].includes(d.city) ? '' : d.county,
     );
     selection = d;
     map.jumpTo({
@@ -867,11 +893,11 @@ export async function startAtlas(root) {
   function schoolRow(d) {
     return btn(
       '<span>' +
-        unit(value(d, height), height) +
+        unit(value(d, height, Math.min(year, regions[regionFor(d.county)].last)), height) +
         '</span>' +
         safe(d.short) +
         ' · ' +
-        safe(d.city),
+        safe(d.city) + ' · ' + regionFor(d.county),
       "school('" + d.id + "')",
       false,
       'schoolrow',
@@ -918,7 +944,7 @@ export async function startAtlas(root) {
   }
   function sources() {
     modal(
-      '<small>Atlellan / Local preview</small><h1>Data & coverage</h1><p>County boundaries and metrics come from your country project. Seven bands divide available counties into roughly equal groups. Gray indicates unavailable data. Raw totals depend on population and reporting coverage.</p>' +
+      '<small>Atlellan / Sources</small><h1>Data & coverage</h1><p>County boundaries and metrics come from your country project. Seven bands divide available counties into roughly equal groups. Gray indicates unavailable data. Raw totals depend on population and reporting coverage.</p>' +
         meta
           .map(
             ([t, y, desc, url]) =>
@@ -933,14 +959,17 @@ export async function startAtlas(root) {
               '</p>',
           )
           .join('') +
-        '<h2>School records</h2><p>2025–26 statewide snapshot. 4,536 listings across 102 counties. County medians show the last measure selected. Click a county for individual school columns. 3,828 Illinois Report Card schools and additional public directory listings, including specialized programs. Sites can move or close. The map uses NCES EDGE locations, CPS points and address matches. County shading shows unweighted school medians for the selected year, excluding missing data. <a href="https://nces.ed.gov/programs/edge/Geographic/SchoolLocations" target="_blank">NCES</a> · <a href="https://www.isbe.net/pages/data-analysis-directories.aspx" target="_blank">ISBE directories</a>. Shared sites may overlap. Lake Park combines both campuses. Enrollment comes from Illinois report cards except for schools matched to the CPS fall roster. Column height is linear within each view and scales with zoom. Rates are nominal.</p><p>Staffing is limited to 22 matched CPS schools. Utilization uses CPS adjusted ratings in the last two years only. Gray columns lack a color measure. The state changed proficiency standards in 2024–25. Avoid comparing across that break. No 2019–20 proficiency results.</p><p><a href="https://www.isbe.net/Pages/Illinois-State-Report-Card-Data.aspx" target="_blank">Illinois Report Card</a> · <a href="https://www.cps.edu/about/district-data/demographics/" target="_blank">CPS enrollment</a> · <a href="https://www.cps.edu/services-and-supports/school-facilities/facility-standards/" target="_blank">Facilities</a> · <a href="https://www.cps.edu/about/finance/employee-position-files/" target="_blank">Staffing</a></p><p>Heights adjust to zoom. Zooming out keeps schools visible. Select County medians for the statewide summary or USA for the national map. Drag with the right mouse button to tilt. CPS School Locator, schools.ateya.org ID crosswalk, City of Chicago, Esri, OpenFreeMap, OpenMapTiles and OpenStreetMap contributors.</p>',
+        '<h2>New York, California and Florida</h2><p>2024–25 public school directory and locations from the <a href="https://educationdata.urban.org/documentation/schools.html" target="_blank" rel="noopener">NCES Common Core of Data via Urban Institute</a>. History follows those schools by federal and state ID from 2018–19 through 2024–25. Closed schools are excluded. Some programs share locations. Enrollment is fall membership. No statewide spring tests in 2020. Testing participation varied in 2021. Spending and performance definitions differ by state. Compare within a state.</p><p><a href="https://data.nysed.gov/downloads.php">New York State Report Cards</a> · Federal, state and local spending per pupil. Grades 3–8 ELA and math, science in grades 4 and 8 through 2021–22, grade 8 in 2022–23 and grades 5 and 8 afterward. For 2018–19 only single-grade science records are shown when combined results are absent. High school Regents results excluded.</p><p>California · <a href="https://www.cde.ca.gov/fg/ac/es/essappedata.asp">ESSA school and central spending per pupil</a> and <a href="https://caaspp-elpac.ets.org/caaspp/">CAASPP</a> Smarter Balanced and CAST, all grades meeting or exceeding the standard. California spending below $500 or above $200,000 per pupil is flagged in details and omitted from columns and medians pending review for potential unit errors. These are atlas screening thresholds.</p><p>Florida · <a href="https://cdn.fldoe.org/finance/fl-edu-finance-program-fefp/essa.stml">ESSA total spending per pupil</a> and <a href="https://cdn.fldoe.org/accountability/accountability-reporting/school-grades/archives.stml">School Grades achievement components</a>. Standards and assessments changed over time.</p><h2>Illinois school records</h2><p>2025–26 statewide snapshot. 4,536 listings across 102 counties. County medians show the last measure selected. Click a county for individual school columns. 3,828 Illinois Report Card schools and additional public directory listings, including specialized programs. Sites can move or close. The map uses NCES EDGE locations, CPS points and address matches. County shading shows unweighted school medians for the selected year, excluding missing data. <a href="https://nces.ed.gov/programs/edge/Geographic/SchoolLocations" target="_blank">NCES</a> · <a href="https://www.isbe.net/pages/data-analysis-directories.aspx" target="_blank">ISBE directories</a>. Shared sites may overlap. Lake Park combines both campuses. Enrollment comes from Illinois report cards except for schools matched to the CPS fall roster. Column height is linear within each view and scales with zoom. Rates are nominal.</p><p>Staffing is limited to 22 matched CPS schools. Utilization uses CPS adjusted ratings in the last two years only. Gray columns lack a color measure. The state changed proficiency standards in 2024–25. Avoid comparing across that break. No 2019–20 proficiency results.</p><p><a href="https://www.isbe.net/Pages/Illinois-State-Report-Card-Data.aspx" target="_blank">Illinois Report Card</a> · <a href="https://www.cps.edu/about/district-data/demographics/" target="_blank">CPS enrollment</a> · <a href="https://www.cps.edu/services-and-supports/school-facilities/facility-standards/" target="_blank">Facilities</a> · <a href="https://www.cps.edu/about/finance/employee-position-files/" target="_blank">Staffing</a></p><p>Heights adjust to zoom. Zooming out keeps schools visible. Select County medians for the statewide summary or USA for the national map. Drag with the right mouse button to tilt. CPS School Locator, schools.ateya.org ID crosswalk, City of Chicago, Esri, OpenFreeMap, OpenMapTiles and OpenStreetMap contributors.</p>',
     );
   }
   $('search').oninput = () => {
     let q = $('search').value.trim().toLowerCase(),
       out = '';
     if (q) {
-      for (let k of ['Illinois', 'Chicago', 'Roselle'])
+      for (const k of codes)
+        if (regions[k].name.toLowerCase().startsWith(q) || k.toLowerCase() === q)
+          out += btn(regions[k].name + ' · Schools', "go('" + k + "')");
+      for (let k of ['Chicago', 'Roselle'])
         if (k.toLowerCase().startsWith(q))
           out += btn(k + ' · Schools', "go('" + k + "')");
       let match = counties
@@ -952,8 +981,8 @@ export async function startAtlas(root) {
         )
         .sort(
           (a, b) =>
-            Number(b.properties.STUSPS === 'IL') -
-            Number(a.properties.STUSPS === 'IL'),
+            Number(b.properties.STUSPS === state) -
+            Number(a.properties.STUSPS === state),
         );
       out += match
         .slice(0, 6)
@@ -1003,14 +1032,10 @@ export async function startAtlas(root) {
     stop();
     setYear(e.target.value);
   };
-  $('ticks').innerHTML = years
-    .slice(1, 9)
-    .map((y) => '<span>' + y.slice(0, 4) + '</span>')
-    .join('');
   $('play').onclick = () => {
     if (timer) return stop();
     $('play').textContent = 'Ⅱ';
-    timer = setInterval(() => setYear((year % 8) + 1), 1800);
+    timer = setInterval(() => setYear((year % regions[state].last) + 1), 1800);
   };
   $('source').onclick = sources;
   $('bar').onclick = () => {
@@ -1053,13 +1078,12 @@ export async function startAtlas(root) {
   map.on('zoomend', (e) => {
     if (!e.originalEvent && !e.manual) return;
     let {lng, lat} = map.getCenter();
-    if (
-      !local &&
-      map.getZoom() > 9 &&
-      illinois.some((f) => inside(f.geometry, lng, lat))
-    ) {
+    if (local || map.getZoom() <= 9) return;
+    const hit = supported.find(f => inside(f.geometry, lng, lat));
+    if (hit) {
       local = true;
-      city = 'Illinois';
+      activate(hit.properties.STUSPS);
+      city = state;
       countyScope = '';
       color = 'math';
       selection = null;
@@ -1100,12 +1124,14 @@ export async function startAtlas(root) {
   });
   panels();
   const q = new URLSearchParams(location.search);
+  const requested = (q.get('state') || q.get('city') || '').toLowerCase();
+  const initial = codes.find(k => [k.toLowerCase(), regions[k].name.toLowerCase()].includes(requested)) || 'IL';
   if (find(q.get('school'))) school(q.get('school'));
   else if (geo(q.get('county'))) county(q.get('county'));
   else if (byCounty.has(q.get('schools'))) countySchools(q.get('schools'));
-  else if (q.get('view') === 'counties') overview();
+  else if (q.get('view') === 'counties') go(initial, '', true);
   else if (q.get('view') === 'usa') go('USA');
   else if (q.get('city') === 'roselle') go('Roselle');
   else if (q.get('city') === 'chicago') go('Chicago');
-  else go('Illinois');
+  else go(initial);
 }

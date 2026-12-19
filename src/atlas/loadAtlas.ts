@@ -19,7 +19,7 @@ export async function loadAtlas() {
   const [geometry, series, schools, areas, style] = await Promise.all([
     loadMapGeometry(),
     Promise.all(metrics.map(([id]) => read('county-' + id))),
-    read('atlas-schools'),
+    Promise.all(['atlas-schools', 'atlas-ny', 'atlas-ca', 'atlas-fl'].map(read)),
     read('chicago-areas'),
     read('street-style'),
   ]);
@@ -40,7 +40,10 @@ export async function loadAtlas() {
   return {
     counties,
     states: geometry.states.features,
-    schools,
+    schools: schools.flatMap((rows, index) => index === 0 ? rows :
+      rows.map((d: {id: string; n: string}) => ({
+        ...d, short: d.n, nces: d.id.slice(1),
+      }))),
     areas,
     style,
     meta,

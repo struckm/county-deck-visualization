@@ -12,7 +12,26 @@ it('joins county measures by GEOID and preserves school coverage', async () => {
         readFileSync(new URL('../../public' + path, import.meta.url), 'utf8'),
       ),
   );
-  const {counties, schools, meta} = await loadAtlas();
+  const {counties, schools: all, meta} = await loadAtlas();
+  expect(new Set(all.map((s: {id: string}) => s.id)).size).toBe(all.length);
+  const schools = all.filter((s: {county: string}) => s.county.startsWith('17'));
+  for (const [state, prefix, count, countyCount, spending] of [
+    ['CA', '06', 10303, 58, 9593],
+    ['NY', '36', 4810, 62, 4735],
+    ['FL', '12', 4186, 67, 3691],
+  ] as const) {
+    const ids = new Set(counties.filter(c => c.properties.STUSPS === state)
+      .map(c => c.properties.GEOID));
+    const rows = all.filter((s: {county: string}) => s.county.startsWith(prefix));
+    expect(rows).toHaveLength(count);
+    expect(new Set(rows.map((s: {county: string}) => s.county)).size).toBe(countyCount);
+    expect(rows.filter((s: {cost: unknown[]}) => Number(s.cost[7]) > 0)).toHaveLength(spending);
+    expect(rows.every((s: {county: string; tests: unknown[][]; p: number[]}) =>
+      ids.has(s.county) && s.p.every(Number.isFinite) &&
+      s.tests[2].every(t => t === '') && s.tests.every(r => r.length === 3 &&
+        r.every(t => t === '' || t === 'Suppressed' ||
+          (typeof t === 'number' && t >= 0 && t <= 100))))).toBe(true);
+  }
   expect(meta).toHaveLength(6);
   expect(
     counties.find((c) => c.properties.GEOID === '17031')?.properties.v[0],

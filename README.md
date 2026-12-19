@@ -324,3 +324,28 @@ are partial CPS series. Missing and suppressed results are not zero.
 County medians exclude missing values and weight schools equally.
 Proficiency standards changed in 2024–25. No 2019–20 state proficiency
 rates are available. Street tiles require internet access to OpenFreeMap.
+
+### Additional school maps
+
+Use `/?state=NY`, `/?state=CA` or `/?state=FL`. Add `&view=counties` for
+county medians. Illinois remains the landing view. The new maps follow
+2024–25 public school listings back to 2018–19 using the annual
+[NCES CCD via Urban](https://educationdata.urban.org/documentation/schools.html)
+directory (enrollment, address, coordinates and IDs). Closed schools are
+excluded. Totals are for the mapped cohort, not historical state totals.
+
+* [New York report cards](https://data.nysed.gov/downloads.php) use BEDS
+  codes, combined federal, state and local spending per pupil and grades
+  3–8 proficiency. Science follows the available tested grades.
+* [California ESSA](https://www.cde.ca.gov/fg/ac/es/essappedata.asp) sums
+  school and central federal and state/local components. Match CDS codes,
+  then unique seven-digit school codes for differing district identifiers.
+  Values below $500 or above $200,000 are kept in flagged for review and
+  excluded from medians and bars. [CAASPP](https://caaspp-elpac.ets.org/caaspp/)
+  uses all-grade Smarter Balanced and CAST results.
+* Florida uses district and school codes to join [total ESSA per-pupil costs](https://cdn.fldoe.org/finance/fl-edu-finance-program-fefp/essa.stml)
+  and [School Grades achievement percentages](https://cdn.fldoe.org/accountability/accountability-reporting/school-grades/archives.stml).
+
+Year index 1 is 2018–19 and 7 is 2024–25. Test order is ELA, math,
+science. Blanks and suppressed scores never count as zero. Definitions
+vary by state and year. Staffing and utilization remain CPS-only.

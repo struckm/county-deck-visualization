@@ -518,3 +518,10 @@ dialog::backdrop {
     display: none;
   }
 }
+
+@media (max-width: 420px) {
+  #view button { padding-inline: 5px; }
+}
+@media (max-width: 359px) {
+  #view button { padding-inline: 3px; }
+}
