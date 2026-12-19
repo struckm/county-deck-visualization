@@ -19,7 +19,7 @@ export async function loadAtlas() {
   const [geometry, series, schools, areas, style] = await Promise.all([
     loadMapGeometry(),
     Promise.all(metrics.map(([id]) => read('county-' + id))),
-    Promise.all(['atlas-schools', 'atlas-ny', 'atlas-ca', 'atlas-fl'].map(read)),
+    Promise.all(['atlas-schools', 'atlas-ny', 'atlas-ca', 'atlas-fl', 'atlas-tx'].map(read)),
     read('chicago-areas'),
     read('street-style'),
   ]);

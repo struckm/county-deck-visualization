@@ -19,6 +19,7 @@ it('joins county measures by GEOID and preserves school coverage', async () => {
     ['CA', '06', 10303, 58, 9593],
     ['NY', '36', 4810, 62, 4735],
     ['FL', '12', 4186, 67, 3691],
+    ['TX', '48', 9192, 253, 8871],
   ] as const) {
     const ids = new Set(counties.filter(c => c.properties.STUSPS === state)
       .map(c => c.properties.GEOID));
@@ -59,6 +60,10 @@ it('joins county measures by GEOID and preserves school coverage', async () => {
         s.p[1] < -87.45,
     ),
   ).toBe(true);
+  const cayuga = all.find((s: {id: string}) => s.id === 'N481320000821');
+  expect(cayuga.en[7]).toBe(190);
+  expect(cayuga.cost[7]).toBeCloseTo(2327755 / 190);
+  expect(cayuga.tests[7]).toEqual([77, 65, 79]);
   const naperville = schools.find(
     (s: {n: string}) => s.n === 'Naperville Central High School',
   );

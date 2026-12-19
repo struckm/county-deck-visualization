@@ -327,7 +327,7 @@ rates are available. Street tiles require internet access to OpenFreeMap.
 
 ### Additional school maps
 
-Use `/?state=NY`, `/?state=CA` or `/?state=FL`. Add `&view=counties` for
+Use `/?state=NY`, `/?state=CA` `/?state=FL` or `/?state=TX`. Add `&view=counties` for
 county medians. Illinois remains the landing view. The new maps follow
 2024–25 public school listings back to 2018–19 using the annual
 [NCES CCD via Urban](https://educationdata.urban.org/documentation/schools.html)
@@ -345,6 +345,13 @@ excluded. Totals are for the mapped cohort, not historical state totals.
   uses all-grade Smarter Balanced and CAST results.
 * Florida uses district and school codes to join [total ESSA per-pupil costs](https://cdn.fldoe.org/finance/fl-edu-finance-program-fefp/essa.stml)
   and [School Grades achievement percentages](https://cdn.fldoe.org/accountability/accountability-reporting/school-grades/archives.stml).
+
+* Texas uses annual nine-digit campus IDs to match [PEIMS actuals](https://tea.texas.gov/about-tea/state-funding/state-funding-reports-and-data/peims-multiple-file-financial-data-downloads)
+  and [TAPR STAAR rates](https://rptsvr1.tea.texas.gov/perfreport/tapr/2025/index.html).
+  Direct operating costs sum regular and nonprofit charter campus records
+  (units 001–698, functions 11–61, object prefixes 61–64) per fall student.
+  No central costs are allocated. The $100,000 cap affects map height only.
+  Scores show all grades meeting or exceeding grade level by subject.
 
 Year index 1 is 2018–19 and 7 is 2024–25. Test order is ELA, math,
 science. Blanks and suppressed scores never count as zero. Definitions

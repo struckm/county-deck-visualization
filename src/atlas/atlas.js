@@ -74,7 +74,9 @@ export async function startAtlas(root) {
         .map((v) => parseInt(v, 16)),
     gray = '#8b9aa8';
   const schoolNames = {
-    cost: 'Spending per pupil',
+    get cost() {
+      return state === 'TX' ? 'Direct spending per pupil' : 'Spending per pupil';
+    },
     en: 'Enrollment',
     staff: 'Filled staff FTE',
     use: 'Building use',
@@ -104,6 +106,7 @@ export async function startAtlas(root) {
     NY: {name: 'New York', prefix: '36', last: 7},
     CA: {name: 'California', prefix: '06', last: 7},
     FL: {name: 'Florida', prefix: '12', last: 7},
+    TX: {name: 'Texas', prefix: '48', last: 7},
   };
   const codes = Object.keys(regions);
   const regionFor = (id) => codes.find(k => id.startsWith(regions[k].prefix));
@@ -355,8 +358,11 @@ export async function startAtlas(root) {
           sparse ? 0.83 : 0.48,
           Math.min(1, 2 ** (map.getZoom() - 11.3)),
         ),
+      // Small alternative programs may have only one enrolled student.
+      // Limit visual height only. Medians and details use the full rate.
+      ceiling = state === 'TX' && height === 'cost' ? 100000 : Infinity,
       z = (d) =>
-        (value(d, height) || 0) *
+        Math.min(value(d, height) || 0, ceiling) *
         scale *
         {cost: 0.015, en: 0.53, staff: 5}[height],
       focus = selection && !selection.properties ? [selection] : [];
@@ -460,9 +466,8 @@ export async function startAtlas(root) {
       [
         ['USA', 'USA'],
         ...codes.map(k => [k, innerWidth < 1080 ? k : regions[k].name]),
-        ...(state === 'IL' ? [['Chicago', 'Chicago'], ['Roselle', 'Roselle']] : []),
       ]
-        .map(([k, v]) => btn(v, "go('" + k + "')", city === k || (local && state === k && !['Chicago', 'Roselle'].includes(city))))
+        .map(([k, v]) => btn(v, "go('" + k + "')", local ? state === k : k === 'USA'))
         .join('') +
       (local ? btn(map.getPitch() > 5 ? '2D' : '3D', 'tilt()') : '');
     $('tools').innerHTML = local
@@ -493,7 +498,7 @@ export async function startAtlas(root) {
           ? 'CPS ratings available for 2024–25 and 2025–26.'
           : color === 'change'
             ? 'Change since fall 2019.'
-            : {IL:'Percent proficient. Standards changed in 2024–25.', NY:'Grades 3–8 proficiency. Science covers tested grades only.', CA:'CAASPP · standard met or exceeded.', FL:'Florida School Grades · achievement by subject.'}[state]) +
+            : {IL:'Percent proficient. Standards changed in 2024–25.', NY:'Grades 3–8 proficiency. Science covers tested grades only.', CA:'CAASPP · standard met or exceeded.', FL:'Florida School Grades · achievement by subject.', TX:'STAAR · meets grade level or above. Spending excludes district-wide costs.'}[state]) +
         '</p><hr>' +
         btn('Browse schools →', 'browse()', false, 'choice') +
         (state === 'IL' ? btn('Compare spending', 'story()', false, 'choice') : '')
@@ -553,7 +558,9 @@ export async function startAtlas(root) {
               '<i style="background:' + (colors[j] || gray) + '"></i>' + t,
           )
           .join('') +
-        '<div class=muted style="font-size:11px">Dots · no positive height value</div>'
+        '<div class=muted style="font-size:11px">Dots · no positive height value' +
+        (state === 'TX' && height === 'cost' ? '<br>Heights capped at $100k · select for full rate' : '') +
+        '</div>'
       : '<small>' +
         metrics[metric] +
         ' · ' +
@@ -613,12 +620,8 @@ export async function startAtlas(root) {
           false,
           'action',
         );
-      if (p.GEOID === '17031')
-        h += btn('Chicago schools →', "go('Chicago')", false, 'action');
-      if (['17031', '17043'].includes(p.GEOID))
-        h += btn('Roselle schools →', "go('Roselle')", false, 'action');
-      else if (!byCounty.has(p.GEOID))
-        h += '<p>School records cover Illinois, New York, California and Florida.</p>';
+      if (!byCounty.has(p.GEOID))
+        h += '<p>School records cover Illinois, New York, California, Florida and Texas.</p>';
     } else {
       let vs = years.map((_, j) => value(d, height, j)).slice(1, regions[state].last + 1),
         max = Math.max(1, ...vs);
@@ -680,6 +683,7 @@ export async function startAtlas(root) {
           ' per pupil. Outside the California review range, excluded from map and medians. ' : '') +
         (state === 'NY' ? 'ELA and math cover grades 3–8. Science: ' +
           (year === 5 ? 'grade 8' : year >= 6 ? 'grades 5 and 8' : 'grades 4 and 8') + '. ' : '') +
+        (state === 'TX' ? 'Campus operating expenses per fall student. District-wide costs excluded. Small programs can have unusually high rates. ' : '') +
         safe(d.note || '') +
         ' Dashes indicate missing records.</p>';
     }
@@ -864,10 +868,7 @@ export async function startAtlas(root) {
   }
   function school(id) {
     let d = find(id);
-    go(
-      regionFor(d.county) === 'IL' && ['Chicago', 'Roselle'].includes(d.city) ? d.city : regionFor(d.county),
-      regionFor(d.county) === 'IL' && ['Chicago', 'Roselle'].includes(d.city) ? '' : d.county,
-    );
+    go(regionFor(d.county), d.county);
     selection = d;
     map.jumpTo({
       center: pos(d),
@@ -959,7 +960,7 @@ export async function startAtlas(root) {
               '</p>',
           )
           .join('') +
-        '<h2>New York, California and Florida</h2><p>2024–25 public school directory and locations from the <a href="https://educationdata.urban.org/documentation/schools.html" target="_blank" rel="noopener">NCES Common Core of Data via Urban Institute</a>. History follows those schools by federal and state ID from 2018–19 through 2024–25. Closed schools are excluded. Some programs share locations. Enrollment is fall membership. No statewide spring tests in 2020. Testing participation varied in 2021. Spending and performance definitions differ by state. Compare within a state.</p><p><a href="https://data.nysed.gov/downloads.php">New York State Report Cards</a> · Federal, state and local spending per pupil. Grades 3–8 ELA and math, science in grades 4 and 8 through 2021–22, grade 8 in 2022–23 and grades 5 and 8 afterward. For 2018–19 only single-grade science records are shown when combined results are absent. High school Regents results excluded.</p><p>California · <a href="https://www.cde.ca.gov/fg/ac/es/essappedata.asp">ESSA school and central spending per pupil</a> and <a href="https://caaspp-elpac.ets.org/caaspp/">CAASPP</a> Smarter Balanced and CAST, all grades meeting or exceeding the standard. California spending below $500 or above $200,000 per pupil is flagged in details and omitted from columns and medians pending review for potential unit errors. These are atlas screening thresholds.</p><p>Florida · <a href="https://cdn.fldoe.org/finance/fl-edu-finance-program-fefp/essa.stml">ESSA total spending per pupil</a> and <a href="https://cdn.fldoe.org/accountability/accountability-reporting/school-grades/archives.stml">School Grades achievement components</a>. Standards and assessments changed over time.</p><h2>Illinois school records</h2><p>2025–26 statewide snapshot. 4,536 listings across 102 counties. County medians show the last measure selected. Click a county for individual school columns. 3,828 Illinois Report Card schools and additional public directory listings, including specialized programs. Sites can move or close. The map uses NCES EDGE locations, CPS points and address matches. County shading shows unweighted school medians for the selected year, excluding missing data. <a href="https://nces.ed.gov/programs/edge/Geographic/SchoolLocations" target="_blank">NCES</a> · <a href="https://www.isbe.net/pages/data-analysis-directories.aspx" target="_blank">ISBE directories</a>. Shared sites may overlap. Lake Park combines both campuses. Enrollment comes from Illinois report cards except for schools matched to the CPS fall roster. Column height is linear within each view and scales with zoom. Rates are nominal.</p><p>Staffing is limited to 22 matched CPS schools. Utilization uses CPS adjusted ratings in the last two years only. Gray columns lack a color measure. The state changed proficiency standards in 2024–25. Avoid comparing across that break. No 2019–20 proficiency results.</p><p><a href="https://www.isbe.net/Pages/Illinois-State-Report-Card-Data.aspx" target="_blank">Illinois Report Card</a> · <a href="https://www.cps.edu/about/district-data/demographics/" target="_blank">CPS enrollment</a> · <a href="https://www.cps.edu/services-and-supports/school-facilities/facility-standards/" target="_blank">Facilities</a> · <a href="https://www.cps.edu/about/finance/employee-position-files/" target="_blank">Staffing</a></p><p>Heights adjust to zoom. Zooming out keeps schools visible. Select County medians for the statewide summary or USA for the national map. Drag with the right mouse button to tilt. CPS School Locator, schools.ateya.org ID crosswalk, City of Chicago, Esri, OpenFreeMap, OpenMapTiles and OpenStreetMap contributors.</p>',
+        '<h2>New York, California, Florida and Texas</h2><p>2024–25 public school directory and locations from the <a href="https://educationdata.urban.org/documentation/schools.html" target="_blank" rel="noopener">NCES Common Core of Data via Urban Institute</a>. History follows those schools by federal and state ID from 2018–19 through 2024–25. Closed schools are excluded. Some programs share locations. Enrollment is fall membership. No statewide spring tests in 2020. Testing participation varied in 2021. Spending and performance definitions differ by state. Compare within a state.</p><p><a href="https://data.nysed.gov/downloads.php">New York State Report Cards</a> · Federal, state and local spending per pupil. Grades 3–8 ELA and math, science in grades 4 and 8 through 2021–22, grade 8 in 2022–23 and grades 5 and 8 afterward. For 2018–19 only single-grade science records are shown when combined results are absent. High school Regents results excluded.</p><p>California · <a href="https://www.cde.ca.gov/fg/ac/es/essappedata.asp">ESSA school and central spending per pupil</a> and <a href="https://caaspp-elpac.ets.org/caaspp/">CAASPP</a> Smarter Balanced and CAST, all grades meeting or exceeding the standard. California spending below $500 or above $200,000 per pupil is flagged in details and omitted from columns and medians pending review for potential unit errors. These are atlas screening thresholds.</p><p>Florida · <a href="https://cdn.fldoe.org/finance/fl-edu-finance-program-fefp/essa.stml">ESSA total spending per pupil</a> and <a href="https://cdn.fldoe.org/accountability/accountability-reporting/school-grades/archives.stml">School Grades achievement components</a>. Standards and assessments changed over time.</p><p>Texas · <a href="https://tea.texas.gov/about-tea/state-funding/state-funding-reports-and-data/peims-multiple-file-financial-data-downloads">PEIMS actual expenditures</a> assigned to the campus (operating objects 61–64, functions 11–61) divided by fall enrollment. This atlas calculation excludes central costs, debt and capital outlay. Texas column heights stop at $100,000 per pupil. Details and medians use the full rate. <a href="https://rptsvr1.tea.texas.gov/perfreport/tapr/2025/index.html">TAPR</a> shows the percent of all students meeting or exceeding grade level on STAAR by subject.</p><h2>Illinois school records</h2><p>2025–26 statewide snapshot. 4,536 listings across 102 counties. County medians show the last measure selected. Click a county for individual school columns. 3,828 Illinois Report Card schools and additional public directory listings, including specialized programs. Sites can move or close. The map uses NCES EDGE locations, CPS points and address matches. County shading shows unweighted school medians for the selected year, excluding missing data. <a href="https://nces.ed.gov/programs/edge/Geographic/SchoolLocations" target="_blank">NCES</a> · <a href="https://www.isbe.net/pages/data-analysis-directories.aspx" target="_blank">ISBE directories</a>. Shared sites may overlap. Lake Park combines both campuses. Enrollment comes from Illinois report cards except for schools matched to the CPS fall roster. Column height is linear within each view and scales with zoom. Rates are nominal.</p><p>Staffing is limited to 22 matched CPS schools. Utilization uses CPS adjusted ratings in the last two years only. Gray columns lack a color measure. The state changed proficiency standards in 2024–25. Avoid comparing across that break. No 2019–20 proficiency results.</p><p><a href="https://www.isbe.net/Pages/Illinois-State-Report-Card-Data.aspx" target="_blank">Illinois Report Card</a> · <a href="https://www.cps.edu/about/district-data/demographics/" target="_blank">CPS enrollment</a> · <a href="https://www.cps.edu/services-and-supports/school-facilities/facility-standards/" target="_blank">Facilities</a> · <a href="https://www.cps.edu/about/finance/employee-position-files/" target="_blank">Staffing</a></p><p>Heights adjust to zoom. Zooming out keeps schools visible. Select County medians for the statewide summary or USA for the national map. Drag with the right mouse button to tilt. CPS School Locator, schools.ateya.org ID crosswalk, City of Chicago, Esri, OpenFreeMap, OpenMapTiles and OpenStreetMap contributors.</p>',
     );
   }
   $('search').oninput = () => {
@@ -969,9 +970,6 @@ export async function startAtlas(root) {
       for (const k of codes)
         if (regions[k].name.toLowerCase().startsWith(q) || k.toLowerCase() === q)
           out += btn(regions[k].name + ' · Schools', "go('" + k + "')");
-      for (let k of ['Chicago', 'Roselle'])
-        if (k.toLowerCase().startsWith(q))
-          out += btn(k + ' · Schools', "go('" + k + "')");
       let match = counties
         .filter((f) =>
           [name(f), f.properties.GEOID, f.properties.STATE_NAME]
