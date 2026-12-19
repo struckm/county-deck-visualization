@@ -425,7 +425,74 @@ async function realtime(env: Env) {
   return {at: Date.now(), total: total[0]?.metrics ?? {}, minutes, places, devices, events};
 }
 
-export async function handleDashboard(request: Request, env: Env, read = realtime) {
+const dayMs = 86400000;
+export function historyRange(params: URLSearchParams, now = Date.now()) {
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone: REPORT_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(now);
+  const start = params.get('start'), end = params.get('end');
+  if (!isValidReportDate(start) || !isValidReportDate(end) ||
+      start < '2015-08-14' || end < start || end > today) return null;
+  const days = (Date.parse(end) - Date.parse(start)) / dayMs + 1;
+  if (days > 366) return null;
+  const before = (n: number) => new Date(Date.parse(start) - n * dayMs).toISOString().slice(0,10);
+  if (before(days) < '2015-08-14') return null;
+  return {start, end, previousStart: before(days), previousEnd: before(1), days, partial: end === today};
+}
+
+type Period = NonNullable<ReturnType<typeof historyRange>>;
+export async function historical(env: Env, period: Period, authorize = getAccessToken) {
+  const token = await authorize(env);
+  const property = 'properties/' + env.GA_PROPERTY_ID;
+  const current = {startDate: period.start, endDate: period.end, name: 'current'};
+  const previous = {startDate: period.previousStart, endDate: period.previousEnd, name: 'previous'};
+  const report = (dimensions: string[], metrics: string[], limit = 10, compare = false) => ({
+    property, dateRanges: compare ? [current, previous] : [current],
+    dimensions: dimensions.map(name => ({name})),
+    metrics: metrics.map(name => ({name})),
+    orderBys: [{metric: {metricName: metrics[0]}, desc: true}],
+    limit: String(limit),
+  });
+  async function batch(requests: ReturnType<typeof report>[]) {
+    const response = await fetch('https://analyticsdata.googleapis.com/v1beta/' + property + ':batchRunReports', {
+      method: 'POST',
+      headers: {authorization: 'Bearer ' + token, 'content-type': 'application/json'},
+      body: JSON.stringify({requests}),
+    });
+    if (!response.ok) throw new Error('GA4 batch failed');
+    const data = await response.json() as {reports: GaReportResponse[]};
+    if (data.reports?.length !== requests.length) throw new Error('Incomplete reports');
+    return data.reports.map(parseRows);
+  }
+  const axis = period.days === 1 ? 'hour' : 'date';
+  const [[totals, loyalty, trend, places, countries], [devices, events, sources, pages]] =
+    await Promise.all([
+      batch([
+        report([], ['totalUsers','activeUsers','newUsers','sessions','screenPageViews','userEngagementDuration','eventCount'], 2, true),
+        report(['newVsReturning'], ['totalUsers'], 10, true),
+        report([axis], ['screenPageViews','totalUsers'], 732, true),
+        report(['city','country'], ['totalUsers']),
+        report(['countryId','country'], ['totalUsers'], 300),
+      ]),
+      batch([
+        report(['deviceCategory'], ['totalUsers']),
+        report(['eventName'], ['eventCount']),
+        report(['sessionSourceMedium'], ['sessions']),
+        report(['pagePath'], ['screenPageViews']),
+      ]),
+    ]);
+  function summary(range: string) {
+    const values = totals.find(r => r.dimensions.dateRange === range)?.metrics ?? {};
+    const returning = loyalty.find(r => r.dimensions.dateRange === range &&
+      r.dimensions.newVsReturning === 'returning')?.metrics.totalUsers ?? 0;
+    return {...values, returning, engagement: values.activeUsers
+      ? values.userEngagementDuration / values.activeUsers : 0};
+  }
+  return {at: Date.now(), period, total: summary('current'), previous: summary('previous'),
+    trend, places, countries, devices, events, sources, pages};
+}
+
+export async function handleDashboard(request: Request, env: Env, read = realtime, history = historical) {
   const headers = {
     'Cache-Control': 'private, no-store',
     'X-Robots-Tag': 'noindex, nofollow',
@@ -442,6 +509,12 @@ export async function handleDashboard(request: Request, env: Env, read = realtim
     return new Response(null, {status: 401, headers});
   }
   try {
+    const url = new URL(request.url);
+    if (url.pathname === '/history') {
+      const period = historyRange(url.searchParams);
+      if (!period) return Response.json({error: 'Invalid date range'}, {status: 400, headers});
+      return Response.json(await history(env, period), {headers});
+    }
     return Response.json(await read(env), {headers});
   } catch {
     return Response.json({error: 'GA4 unavailable'}, {status: 502, headers});
@@ -451,7 +524,7 @@ export async function handleDashboard(request: Request, env: Env, read = realtim
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const path = new URL(request.url).pathname;
-    if (path === '/dashboard' || path === '/realtime') return handleDashboard(request, env);
+    if (path === '/dashboard' || path === '/realtime' || path === '/history') return handleDashboard(request, env);
     return handleOnDemand(request, env);
   },
 

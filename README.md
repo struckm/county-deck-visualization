@@ -369,3 +369,22 @@ and deploy the collector with `npm run deploy:analytics:collector`.
 Use the collector's HTTPS /dashboard URL, never put the key in a URL.
 The dashboard keeps the key in tab memory and refreshes while visible.
 The 30-minute user total is a separate GA4 query, not a sum of city counts.
+
+### Historical analytics
+
+After signing in at `/dashboard`, use Today or Yesterday for hourly views
+and visitors, or choose 7, 30, 90 days or Custom for daily totals. Rolling
+windows include today. Single-day custom ranges also use hours. The comparator
+is the previous equal number of full calendar days. Today is incomplete.
+Calendar presets use America/Chicago. GA4 returns dates and hours in the
+property time zone, which should also be America/Chicago.
+
+The authenticated GET /history endpoint takes inclusive start and end dates
+(YYYY-MM-DD, at most 366 days) and uses the existing dashboard key and GA4
+read-only credentials. Historical data refreshes every 15 minutes when visible.
+Live still refreshes every minute. The sample mode makes no GA4 requests.
+Country outlines in world.json are simplified from Natural Earth 1:110m
+Admin 0 Countries (public domain). Small territories may only appear in the list.
+No mapping service receives analytics data. Device and location counts are
+distinct per group and should not be summed. Average engagement is total
+foreground seconds divided by active users.
