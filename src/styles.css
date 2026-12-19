@@ -20,38 +20,6 @@ body {
 
 button, select { font: inherit; }
 
-.intro-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 20px;
-  background: #0b171a;
-  pointer-events: none;
-  animation: intro-fade 700ms ease 3s forwards;
-}
-
-.intro-title {
-  color: #e9f0f1;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  letter-spacing: 0.08em;
-  line-height: 1.1;
-}
-
-.intro-overlay img {
-  width: min(85vw, 620px);
-  max-height: calc(90vh - 110px);
-  object-fit: contain;
-  filter: brightness(1.8);
-}
-
-@keyframes intro-fade {
-  to { opacity: 0; visibility: hidden; }
-}
-
 .app-shell {
   width: min(1480px, 100%);
   min-height: 100vh;
@@ -657,7 +625,6 @@ h2 { margin: 4px 0 0; font-size: clamp(1.2rem, 2.4vw, 1.8rem); line-height: 1.1;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro-overlay { display: none; }
   .spinner { animation: none; }
   .county-detail-scrim,
   .county-detail-scrim::before,

@@ -1,0 +1,50 @@
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 20px;
+  background: #0b171a;
+  pointer-events: none;
+  transition: opacity 650ms ease-in-out;
+}
+
+.intro-overlay.leaving {
+  opacity: 0;
+}
+
+.intro-overlay.ready > * {
+  animation: intro-appear 700ms ease-in-out both;
+}
+
+.intro-overlay:not(.ready) > * {
+  opacity: 0;
+}
+
+.intro-title {
+  color: #e9f0f1;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+}
+
+.intro-overlay img {
+  width: min(85vw, 620px);
+  aspect-ratio: 1;
+  max-height: calc(90vh - 110px);
+  object-fit: contain;
+  filter: brightness(1.8);
+}
+
+@keyframes intro-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-overlay { display: none; }
+}
