@@ -303,7 +303,8 @@ The original application remains available at `/?view=classic` and on
 existing `?metric=` links. The analytics tag is disabled on localhost.
 
 The atlas reuses the project's county TopoJSON and six metric files.
-Open `/?city=illinois` for the statewide median view, `/?schools=17019`
+The homepage opens Illinois in 3D. Open `/?view=counties` for statewide medians,
+`/?view=usa` for the national atlas, `/?schools=17019`
 for Champaign County schools or `/?school=010010010260001` for a profile.
 
 The 2025–26 snapshot in public/data/atlas-schools.json contains 4,536

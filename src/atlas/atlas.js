@@ -451,7 +451,10 @@ export async function startAtlas(root) {
         safe(countyScope ? geo(countyScope).properties.NAMELSAD : city) +
         ' · ' +
         fmt(currentRows().length) +
-        ' listings</p><hr><small>Column height</small>' +
+        ' listings</p>' +
+        (grouped() ? btn('3D schools', "go('Illinois')", false, 'choice') :
+          btn('County medians', 'overview()', false, 'choice')) +
+        '<hr><small>Column height</small>' +
         ['cost', 'en', 'staff']
           .map((k) =>
             btn(schoolNames[k], "measure('" + k + "')", height === k, 'choice'),
@@ -682,6 +685,7 @@ export async function startAtlas(root) {
     layout();
   }
   function tilt() {
+    if (grouped()) return go('Illinois');
     map.easeTo({pitch: map.getPitch() > 5 ? 0 : 52});
     map.once('moveend', layout);
   }
@@ -741,9 +745,12 @@ export async function startAtlas(root) {
     if (!byCounty.has(id)) return;
     go('Illinois', id);
   }
-  function go(k, scope = '') {
+  function overview() {
+    go('Illinois', '', true);
+  }
+  function go(k, scope = '', summary = false) {
     countyScope = scope;
-    countySummary = k === 'Illinois' && !scope;
+    countySummary = summary;
     summaryMetric = null;
     if (k !== 'USA' && k !== 'Chicago' && color === 'use') color = 'math';
     stop();
@@ -777,7 +784,7 @@ export async function startAtlas(root) {
             maxZoom: 13,
           },
         );
-        if (scope) map.setPitch(44);
+        if (!summary) map.setPitch(scope ? 44 : 42);
       } else if (k === 'Chicago')
         map.jumpTo({
           center: [-87.688, 41.865],
@@ -807,7 +814,7 @@ export async function startAtlas(root) {
     layout();
   }
   function county(id) {
-    if (local) go('USA');
+    go('USA');
     panels();
     selection = geo(id);
     city = 'County';
@@ -926,7 +933,7 @@ export async function startAtlas(root) {
               '</p>',
           )
           .join('') +
-        '<h2>School records</h2><p>2025–26 statewide snapshot. 4,536 listings across 102 counties. The statewide map shows the median of the last measure selected. Click a county for individual school columns. 3,828 Illinois Report Card schools and additional public directory listings, including specialized programs. Sites can move or close. The map uses NCES EDGE locations, CPS points and address matches. County shading shows unweighted school medians for the selected year, excluding missing data. <a href="https://nces.ed.gov/programs/edge/Geographic/SchoolLocations" target="_blank">NCES</a> · <a href="https://www.isbe.net/pages/data-analysis-directories.aspx" target="_blank">ISBE directories</a>. Shared sites may overlap. Lake Park combines both campuses. Enrollment comes from Illinois report cards except for schools matched to the CPS fall roster. Column height is linear within each view and scales with zoom. Rates are nominal.</p><p>Staffing is limited to 22 matched CPS schools. Utilization uses CPS adjusted ratings in the last two years only. Gray columns lack a color measure. The state changed proficiency standards in 2024–25. Avoid comparing across that break. No 2019–20 proficiency results.</p><p><a href="https://www.isbe.net/Pages/Illinois-State-Report-Card-Data.aspx" target="_blank">Illinois Report Card</a> · <a href="https://www.cps.edu/about/district-data/demographics/" target="_blank">CPS enrollment</a> · <a href="https://www.cps.edu/services-and-supports/school-facilities/facility-standards/" target="_blank">Facilities</a> · <a href="https://www.cps.edu/about/finance/employee-position-files/" target="_blank">Staffing</a></p><p>Heights adjust to zoom. Zooming out keeps schools visible. Select Illinois for county medians or USA for the national map. Drag with the right mouse button to tilt. CPS School Locator, schools.ateya.org ID crosswalk, City of Chicago, Esri, OpenFreeMap, OpenMapTiles and OpenStreetMap contributors.</p>',
+        '<h2>School records</h2><p>2025–26 statewide snapshot. 4,536 listings across 102 counties. County medians show the last measure selected. Click a county for individual school columns. 3,828 Illinois Report Card schools and additional public directory listings, including specialized programs. Sites can move or close. The map uses NCES EDGE locations, CPS points and address matches. County shading shows unweighted school medians for the selected year, excluding missing data. <a href="https://nces.ed.gov/programs/edge/Geographic/SchoolLocations" target="_blank">NCES</a> · <a href="https://www.isbe.net/pages/data-analysis-directories.aspx" target="_blank">ISBE directories</a>. Shared sites may overlap. Lake Park combines both campuses. Enrollment comes from Illinois report cards except for schools matched to the CPS fall roster. Column height is linear within each view and scales with zoom. Rates are nominal.</p><p>Staffing is limited to 22 matched CPS schools. Utilization uses CPS adjusted ratings in the last two years only. Gray columns lack a color measure. The state changed proficiency standards in 2024–25. Avoid comparing across that break. No 2019–20 proficiency results.</p><p><a href="https://www.isbe.net/Pages/Illinois-State-Report-Card-Data.aspx" target="_blank">Illinois Report Card</a> · <a href="https://www.cps.edu/about/district-data/demographics/" target="_blank">CPS enrollment</a> · <a href="https://www.cps.edu/services-and-supports/school-facilities/facility-standards/" target="_blank">Facilities</a> · <a href="https://www.cps.edu/about/finance/employee-position-files/" target="_blank">Staffing</a></p><p>Heights adjust to zoom. Zooming out keeps schools visible. Select County medians for the statewide summary or USA for the national map. Drag with the right mouse button to tilt. CPS School Locator, schools.ateya.org ID crosswalk, City of Chicago, Esri, OpenFreeMap, OpenMapTiles and OpenStreetMap contributors.</p>',
     );
   }
   $('search').oninput = () => {
@@ -1017,7 +1024,7 @@ export async function startAtlas(root) {
     height = 'cost';
     color = 'use';
     year = 8;
-    go('USA');
+    go('Illinois');
   };
   map.on('zoom', () => {
     if (local) {
@@ -1070,6 +1077,7 @@ export async function startAtlas(root) {
     tilt,
     go,
     county,
+    overview,
     countySchools,
     school,
     browse,
@@ -1091,13 +1099,13 @@ export async function startAtlas(root) {
     }
   });
   panels();
-  homeView();
-  layout();
   const q = new URLSearchParams(location.search);
   if (find(q.get('school'))) school(q.get('school'));
   else if (geo(q.get('county'))) county(q.get('county'));
   else if (byCounty.has(q.get('schools'))) countySchools(q.get('schools'));
-  else if (q.get('city') === 'illinois') go('Illinois');
+  else if (q.get('view') === 'counties') overview();
+  else if (q.get('view') === 'usa') go('USA');
   else if (q.get('city') === 'roselle') go('Roselle');
   else if (q.get('city') === 'chicago') go('Chicago');
+  else go('Illinois');
 }
