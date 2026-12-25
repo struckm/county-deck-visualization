@@ -33,7 +33,7 @@ export function cpsPanel(id, year) {
 }
 
 export function changeCpsYear({target}) {
-  if (!target.matches('.cps select')) return;
+  if (!target.matches('.cps:not(.school-ethnicity) select')) return;
   const section = target.closest('.cps');
   section.querySelector('[aria-live]').innerHTML =
     breakdown(counts[section.dataset.school][Number(target.value)]);

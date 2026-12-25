@@ -388,3 +388,20 @@ Admin 0 Countries (public domain). Small territories may only appear in the list
 No mapping service receives analytics data. Device and location counts are
 distinct per group and should not be summed. Average engagement is total
 foreground seconds divided by active users.
+
+### School race and ethnicity enrollment
+
+New York, California, Florida and Texas school details include independently
+selectable NCES CCD fall enrollment years, 2018–19 through 2025–26, linked by
+12-digit NCES school ID. Counts use all grades and all sexes from the
+[Urban Institute Education Data Portal](https://educationdata.urban.org/documentation/schools.html).
+Shares use the published total enrollment, rather than a sum of available
+categories. Missing/not applicable counts remain missing, suppressed values
+are labeled, and zero counts remain zero. A school without a record for the
+selected year displays an explicit missing-report message. The selected year
+applies only to the ethnicity table. Existing CPS data and its independent year
+selector are retained.
+
+Rebuild the public state files with `python3 scripts/build-school-ethnicity.py`.
+The importer caches API pages in the system temporary directory so interrupted
+imports can resume. State files load on demand when school details open.

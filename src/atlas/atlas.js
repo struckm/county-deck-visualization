@@ -1,3 +1,4 @@
+import {schoolEthnicityPanel, hydrateSchoolEthnicity, changeSchoolEthnicityYear} from './schoolEthnicity';
 import {cpsPanel, changeCpsYear} from './cpsPanel';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
@@ -587,6 +588,7 @@ export async function startAtlas(root) {
     return '<div class=line><span>' + k + '</span><b>' + v + '</b></div>';
   }
   $('info').addEventListener('change', changeCpsYear);
+  $('info').addEventListener('change', changeSchoolEthnicityYear);
   function detail() {
     const d = selection;
     if (!d) {
@@ -680,7 +682,7 @@ export async function startAtlas(root) {
             ),
           )
           .join('') +
-        cpsPanel(d.id, year) +
+        cpsPanel(d.id, year) + schoolEthnicityPanel(d, year) +
         '<p style="margin-top:12px" class=muted>' +
         (d.flagged?.[year] ? 'Reported ' + unit(d.flagged[year], 'cost') +
           ' per pupil. Outside the California review range, excluded from map and medians. ' : '') +
@@ -695,6 +697,7 @@ export async function startAtlas(root) {
     if (info.dataset.selected !== String(key)) info.scrollTop = 0;
     info.dataset.selected = key;
     info.innerHTML = h;
+    void hydrateSchoolEthnicity(info);
   }
   function dismiss() {
     selection = null;
