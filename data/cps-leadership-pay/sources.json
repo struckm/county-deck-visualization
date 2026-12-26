@@ -1,0 +1,58 @@
+{
+  "rosterIndex": "https://www.cps.edu/about/finance/employee-position-files/",
+  "schoolCrosswalk": "https://data.cityofchicago.org/resource/3dhs-m3w4.json?$select=school_id,finance_id,legacy_unit_id,short_name,long_name&$limit=5000",
+  "schoolCrosswalkDescription": "CPS School Profile Information SY2024-25, official School_ID to Finance_ID mapping",
+  "snapshots": [
+    {
+      "year": 2017,
+      "date": "2017-12-31",
+      "file": "employeepositionroster_12312017.xls"
+    },
+    {
+      "year": 2018,
+      "date": "2018-12-31",
+      "file": "employeepositionroster_12312018.xls"
+    },
+    {
+      "year": 2019,
+      "date": "2019-12-31",
+      "file": "employeepositionroster_12312019.xls"
+    },
+    {
+      "year": 2020,
+      "date": "2020-12-31",
+      "file": "employeepositionroster_12312020.xls"
+    },
+    {
+      "year": 2021,
+      "date": "2021-12-31",
+      "file": "employeepositionroster-12312021.xls"
+    },
+    {
+      "year": 2022,
+      "date": "2022-12-31",
+      "file": "employeepositionroster-12312022.xls"
+    },
+    {
+      "year": 2023,
+      "date": "2023-12-31",
+      "file": "employeepositionroster_12312023-3.xls"
+    },
+    {
+      "year": 2024,
+      "date": "2024-12-31",
+      "file": "employeepositionroster_12312024.xls"
+    },
+    {
+      "year": 2025,
+      "date": "2025-12-31",
+      "file": "employeepositionroster_12312025.xls"
+    },
+    {
+      "year": 2026,
+      "date": "2026-09-30",
+      "file": "employeepositionroster_09302026.xls"
+    }
+  ],
+  "schoolCrosswalkHistorical": "https://data.cityofchicago.org/resource/kh4r-387c.json?$select=school_id,finance_id,short_name,long_name&$limit=5000"
+}

@@ -405,3 +405,39 @@ selector are retained.
 Rebuild the public state files with `python3 scripts/build-school-ethnicity.py`.
 The importer caches API pages in the system temporary directory so interrupted
 imports can resume. State files load on demand when school details open.
+
+### CPS principal and district leadership pay
+
+CPS school details show named principal, acting principal and interim principal
+records, with annual salary, annual benefit cost and their sum. The Illinois
+schools toolbar includes **CPS leadership pay**, which shows district executives
+and network chiefs separately. Both views offer independent roster-year selectors
+for 2017–2026, defaulting to the latest year. These are calendar-year snapshots,
+not academic-year earnings. Each view identifies the exact snapshot date and links
+to its original CPS roster. One latest published snapshot per calendar year is used
+(December 31 for 2017–2025; September 30 for 2026).
+
+Source files and dates are recorded in `data/cps-leadership-pay/sources.json`.
+The official CPS school profile datasets (SY2018–19 and SY2024–25) link payroll
+finance-unit IDs to school IDs. Ambiguous/reused units are excluded from school
+attribution; unmatched principal records remain available in the leadership view.
+No school-name matching is used. Multiple named people listed for the same
+position are preserved and flagged, rather than silently deduplicated or summed.
+Vacant positions are excluded, including historical budgeted compensation estimates.
+Assistant and resident principals are outside this view's scope. District leadership
+includes chief/deputy chief and superintendent titles plus General Counsel;
+Chief Investigator and Chief Performance Analyst are excluded. Chief of Schools
+and Deputy Chief of Schools appear in the separate network group.
+
+`Annual Salary` and `Annual Benefit Cost` are preserved from the public roster,
+including missing values. `FTE Annual Salary` is retained in the data for traceability;
+it is not substituted for the position's annual salary. Salary plus benefits is
+calculated only when both amounts are present. Roster figures are annual rates/costs
+at the snapshot, not actual annual earnings. Charter-operator employees may not be
+included in CPS's payroll. Pay data load only when a salary view opens.
+
+To rebuild, install `scripts/requirements-cps-pay.txt` in a Python environment and run
+`python3 scripts/build-cps-leadership-pay.py`. Raw XLS files are cached in the system
+temporary directory. The importer records SHA-256 source hashes, source row numbers,
+excluded vacancies, unmatched records and reconciliation counts in
+`data/cps-leadership-pay/validation.json`.

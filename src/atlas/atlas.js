@@ -1,3 +1,4 @@
+import {principalPayPanel, districtPayPanel, hydrateCpsPay, changeCpsPayYear} from './cpsPay';
 import {schoolEthnicityPanel, hydrateSchoolEthnicity, changeSchoolEthnicityYear} from './schoolEthnicity';
 import {cpsPanel, changeCpsYear} from './cpsPanel';
 import maplibregl from 'maplibre-gl';
@@ -503,7 +504,8 @@ export async function startAtlas(root) {
             : {IL:'Percent proficient. Standards changed in 2024–25.', NY:'Grades 3–8 proficiency. Science covers tested grades only.', CA:'CAASPP · standard met or exceeded.', FL:'Florida School Grades · achievement by subject.', TX:'STAAR · meets grade level or above. Spending excludes district-wide costs.'}[state]) +
         '</p><hr>' +
         btn('Browse schools →', 'browse()', false, 'choice') +
-        (state === 'IL' ? btn('Compare spending', 'story()', false, 'choice') : '')
+        (state === 'IL' ? btn('Compare spending', 'story()', false, 'choice') +
+          btn('CPS leadership pay →', 'leadershipPay()', false, 'choice') : '')
       : '<small>United States &nbsp; / &nbsp; Counties</small><h1>' +
         metrics[metric] +
         '</h1><p>' +
@@ -589,6 +591,7 @@ export async function startAtlas(root) {
   }
   $('info').addEventListener('change', changeCpsYear);
   $('info').addEventListener('change', changeSchoolEthnicityYear);
+  root.addEventListener('change', changeCpsPayYear);
   function detail() {
     const d = selection;
     if (!d) {
@@ -682,7 +685,7 @@ export async function startAtlas(root) {
             ),
           )
           .join('') +
-        cpsPanel(d.id, year) + schoolEthnicityPanel(d, year) +
+        cpsPanel(d.id, year) + schoolEthnicityPanel(d, year) + principalPayPanel(d) +
         '<p style="margin-top:12px" class=muted>' +
         (d.flagged?.[year] ? 'Reported ' + unit(d.flagged[year], 'cost') +
           ' per pupil. Outside the California review range, excluded from map and medians. ' : '') +
@@ -698,6 +701,7 @@ export async function startAtlas(root) {
     info.dataset.selected = key;
     info.innerHTML = h;
     void hydrateSchoolEthnicity(info);
+    void hydrateCpsPay(info);
   }
   function dismiss() {
     selection = null;
@@ -900,6 +904,10 @@ export async function startAtlas(root) {
     $('copy').innerHTML = h;
     $('dialog').showModal();
     $('dialog').scrollTop = 0;
+  }
+  function leadershipPay() {
+    modal(districtPayPanel());
+    void hydrateCpsPay($('copy'));
   }
   function schoolRow(d) {
     return btn(
@@ -1115,6 +1123,7 @@ export async function startAtlas(root) {
     browse,
     story,
     sources,
+    leadershipPay,
     setYear,
     dismiss,
   };

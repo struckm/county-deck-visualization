@@ -1,0 +1,1108 @@
+{
+  "schoolMapping": "Exact finance ID to school ID; ambiguous units excluded; no name matching.",
+  "crosswalkHashes": {
+    "school-finance-2024.json": "a9547dfe9eeaf15e5cdcb50ea30f4ce3e3845dd6da54272bc0640ff351f57b59",
+    "school-finance-2018.json": "277c497b844075ff3bf740aa9b154120aeb974e7a6268f5137621c582e69845d"
+  },
+  "ambiguousFinanceUnits": {
+    "24731": [
+      "610101",
+      "610529"
+    ],
+    "26921": [
+      "610515",
+      "610564"
+    ],
+    "26931": [
+      "610596",
+      "610597"
+    ],
+    "66012": [
+      "610572",
+      "610573",
+      "610601"
+    ]
+  },
+  "roleDefinition": {
+    "principals": [
+      "Acting Principal",
+      "Interim Principal",
+      "Principal"
+    ],
+    "district": "Chief and superintendent titles plus General Counsel; network titles grouped separately.",
+    "excludedChiefTitles": [
+      "Chief Investigator",
+      "Chief Performance Analyst"
+    ],
+    "network": [
+      "Chief of Schools",
+      "Deputy Chief of Schools"
+    ]
+  },
+  "snapshots": {
+    "2017": {
+      "sourceRows": 38031,
+      "selectedPositions": 581,
+      "excludedVacancies": 10,
+      "matchedPrincipalPositions": 504,
+      "multiplePersonPositions": {
+        "116225": 2
+      },
+      "unmatchedPrincipals": [
+        {
+          "sourceRow": 1006,
+          "position": "116225",
+          "departmentId": "23951",
+          "department": "Edward Jenner Acad Of The Arts",
+          "title": "Interim Principal",
+          "name": "Croston, Robert E",
+          "fte": 1.0,
+          "salary": 136591.0,
+          "fteSalary": 136591.0,
+          "benefits": 40568.0
+        },
+        {
+          "sourceRow": 1007,
+          "position": "116225",
+          "departmentId": "23951",
+          "department": "Edward Jenner Acad Of The Arts",
+          "title": "Interim Principal",
+          "name": "Shelton, Kelly A",
+          "fte": 1.0,
+          "salary": 144951.0,
+          "fteSalary": 144951.0,
+          "benefits": 42429.0
+        },
+        {
+          "sourceRow": 15312,
+          "position": "302867",
+          "departmentId": "46151",
+          "department": "Harper High School",
+          "title": "Interim Principal",
+          "name": "Sanders, Leonetta C",
+          "fte": 1.0,
+          "salary": 149329.0,
+          "fteSalary": 149329.0,
+          "benefits": 43404.0
+        },
+        {
+          "sourceRow": 5400,
+          "position": "137869",
+          "departmentId": "46121",
+          "department": "Paul Robeson High School",
+          "title": "Interim Principal",
+          "name": "Beatty-Sevier, Melanie V",
+          "fte": 1.0,
+          "salary": 139323.0,
+          "fteSalary": 139323.0,
+          "benefits": 41176.0
+        },
+        {
+          "sourceRow": 14276,
+          "position": "267666",
+          "departmentId": "49161",
+          "department": "TEAM Englewood Comm Academy",
+          "title": "Interim Principal",
+          "name": "Russell, Michelle C",
+          "fte": 1.0,
+          "salary": 132613.0,
+          "fteSalary": 132613.0,
+          "benefits": 39683.0
+        },
+        {
+          "sourceRow": 22709,
+          "position": "479003",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Brasfield, Kim",
+          "fte": 1.0,
+          "salary": 155388.0,
+          "fteSalary": 155388.0,
+          "benefits": 44752.0
+        },
+        {
+          "sourceRow": 11808,
+          "position": "208299",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Davis, Tracie L",
+          "fte": 1.0,
+          "salary": 136591.0,
+          "fteSalary": 136591.0,
+          "benefits": 40568.0
+        },
+        {
+          "sourceRow": 22360,
+          "position": "476304",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Khan, Shaheena H",
+          "fte": 1.0,
+          "salary": 129712.0,
+          "fteSalary": 129712.0,
+          "benefits": 39037.0
+        },
+        {
+          "sourceRow": 15224,
+          "position": "299333",
+          "departmentId": "26921",
+          "department": "Disney II Magnet School",
+          "title": "Principal",
+          "name": "Speth, Kathleen E",
+          "fte": 1.0,
+          "salary": 138020.0,
+          "fteSalary": 138020.0,
+          "benefits": 40886.0
+        },
+        {
+          "sourceRow": 3122,
+          "position": "125610",
+          "departmentId": "49091",
+          "department": "Hope College Prep HS",
+          "title": "Principal",
+          "name": "Durr, Michael W",
+          "fte": 1.0,
+          "salary": 156173.0,
+          "fteSalary": 156173.0,
+          "benefits": 44927.0
+        },
+        {
+          "sourceRow": 1133,
+          "position": "116703",
+          "departmentId": "24731",
+          "department": "William B Ogden School",
+          "title": "Principal",
+          "name": "Beyer, Michael S",
+          "fte": 1.0,
+          "salary": 155388.0,
+          "fteSalary": 155388.0,
+          "benefits": 44752.0
+        }
+      ],
+      "districtPositions": 31,
+      "networkPositions": 25,
+      "sha256": "da3f9a661fb4041fc68b6cb2bf1a454497af126b720c3541d1c2bda254ee7a7e"
+    },
+    "2018": {
+      "sourceRows": 38938,
+      "selectedPositions": 587,
+      "excludedVacancies": 17,
+      "matchedPrincipalPositions": 506,
+      "multiplePersonPositions": {
+        "115388": 2,
+        "130755": 2
+      },
+      "unmatchedPrincipals": [
+        {
+          "sourceRow": 14037,
+          "position": "302867",
+          "departmentId": "46151",
+          "department": "Harper High School",
+          "title": "Interim Principal",
+          "name": "Sanders, Leonetta C",
+          "fte": 1.0,
+          "salary": 150822.0,
+          "fteSalary": 150822.0,
+          "benefits": 43736.0
+        },
+        {
+          "sourceRow": 31684,
+          "position": "559858",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Beyer, Michael S",
+          "fte": 1.0,
+          "salary": 158496.0,
+          "fteSalary": 158496.0,
+          "benefits": 45444.0
+        },
+        {
+          "sourceRow": 10845,
+          "position": "208299",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Davis, Tracie L",
+          "fte": 1.0,
+          "salary": 139323.0,
+          "fteSalary": 139323.0,
+          "benefits": 41176.0
+        },
+        {
+          "sourceRow": 13960,
+          "position": "299333",
+          "departmentId": "26921",
+          "department": "Disney II Magnet School",
+          "title": "Principal",
+          "name": "Speth, Kathleen E",
+          "fte": 1.0,
+          "salary": 142161.0,
+          "fteSalary": 142161.0,
+          "benefits": 41808.0
+        },
+        {
+          "sourceRow": 2923,
+          "position": "125610",
+          "departmentId": "49091",
+          "department": "Hope College Prep HS",
+          "title": "Principal",
+          "name": "Durr, Michael W",
+          "fte": 1.0,
+          "salary": 156173.0,
+          "fteSalary": 156173.0,
+          "benefits": 44927.0
+        },
+        {
+          "sourceRow": 32608,
+          "position": "562267",
+          "departmentId": "11070",
+          "department": "Talent Office - Citywide",
+          "title": "Principal",
+          "name": "Timbers, Conrad E",
+          "fte": 1.0,
+          "salary": 129000.0,
+          "fteSalary": 129000.0,
+          "benefits": 29848.0
+        },
+        {
+          "sourceRow": 1063,
+          "position": "116703",
+          "departmentId": "24731",
+          "department": "William B Ogden School",
+          "title": "Principal",
+          "name": "Bancroft, Rebecca A",
+          "fte": 1.0,
+          "salary": 134000.0,
+          "fteSalary": 134000.0,
+          "benefits": 37311.0
+        }
+      ],
+      "districtPositions": 33,
+      "networkPositions": 24,
+      "sha256": "d3ac7858c0d0026d92c39cb7002688663a390f8d9d726a80e9c37c7b82ddf804"
+    },
+    "2019": {
+      "sourceRows": 40193,
+      "selectedPositions": 596,
+      "excludedVacancies": 18,
+      "matchedPrincipalPositions": 510,
+      "multiplePersonPositions": {
+        "114357": 2,
+        "115388": 2,
+        "140230": 2,
+        "559858": 2
+      },
+      "unmatchedPrincipals": [
+        {
+          "sourceRow": 13673,
+          "position": "302867",
+          "departmentId": "46151",
+          "department": "Harper High School",
+          "title": "Interim Principal",
+          "name": "Sanders, Leonetta C",
+          "fte": 1.0,
+          "salary": 152330.0,
+          "fteSalary": 152330.0,
+          "benefits": 44072.0
+        },
+        {
+          "sourceRow": 1017,
+          "position": "116703",
+          "departmentId": "24731",
+          "department": "William B Ogden School",
+          "title": "Interim Principal",
+          "name": "Herrick, Devon",
+          "fte": 1.0,
+          "salary": 146425.0,
+          "fteSalary": 146425.0,
+          "benefits": 39829.0
+        },
+        {
+          "sourceRow": 13164,
+          "position": "286272",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Abedelal, Sarah D",
+          "fte": 1.0,
+          "salary": 153854.0,
+          "fteSalary": 153854.0,
+          "benefits": 44411.0
+        },
+        {
+          "sourceRow": 30055,
+          "position": "559858",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Beyer, Michael S",
+          "fte": 1.0,
+          "salary": 160081.0,
+          "fteSalary": 160081.0,
+          "benefits": 45797.0
+        },
+        {
+          "sourceRow": 30054,
+          "position": "559858",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Daniel, Gloria J",
+          "fte": 1.0,
+          "salary": 88416.0,
+          "fteSalary": 88416.0,
+          "benefits": 29844.0
+        },
+        {
+          "sourceRow": 10555,
+          "position": "208299",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Davis, Tracie L",
+          "fte": 1.0,
+          "salary": 142109.0,
+          "fteSalary": 142109.0,
+          "benefits": 41796.0
+        },
+        {
+          "sourceRow": 19515,
+          "position": "475425",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Mukarram, Salik",
+          "fte": 1.0,
+          "salary": 144951.0,
+          "fteSalary": 144951.0,
+          "benefits": 42429.0
+        },
+        {
+          "sourceRow": 13598,
+          "position": "299333",
+          "departmentId": "26921",
+          "department": "Disney II Magnet School",
+          "title": "Principal",
+          "name": "Speth, Kathleen E",
+          "fte": 1.0,
+          "salary": 146425.0,
+          "fteSalary": 146425.0,
+          "benefits": 42757.0
+        },
+        {
+          "sourceRow": 2817,
+          "position": "125610",
+          "departmentId": "49091",
+          "department": "Hope College Prep HS",
+          "title": "Principal",
+          "name": "Durr, Michael W",
+          "fte": 1.0,
+          "salary": 156173.0,
+          "fteSalary": 156173.0,
+          "benefits": 44927.0
+        }
+      ],
+      "districtPositions": 37,
+      "networkPositions": 22,
+      "sha256": "b00cc154999ef750bb79e40800db30e9b209e90fe4f12851539c4de415e3b9c4"
+    },
+    "2020": {
+      "sourceRows": 41624,
+      "selectedPositions": 593,
+      "excludedVacancies": 13,
+      "matchedPrincipalPositions": 512,
+      "multiplePersonPositions": {
+        "117912": 2
+      },
+      "unmatchedPrincipals": [
+        {
+          "sourceRow": 13174,
+          "position": "302867",
+          "departmentId": "46151",
+          "department": "Harper High School",
+          "title": "Interim Principal",
+          "name": "Sanders, Leonetta C",
+          "fte": 1.0,
+          "salary": 157854.0,
+          "fteSalary": 157854.0,
+          "benefits": 45301.0
+        },
+        {
+          "sourceRow": 976,
+          "position": "116703",
+          "departmentId": "24731",
+          "department": "William B Ogden School",
+          "title": "Interim Principal",
+          "name": "Herrick, Devon",
+          "fte": 1.0,
+          "salary": 153354.0,
+          "fteSalary": 153354.0,
+          "benefits": 41233.0
+        },
+        {
+          "sourceRow": 12686,
+          "position": "286272",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Abedelal, Sarah D",
+          "fte": 1.0,
+          "salary": 158623.0,
+          "fteSalary": 158623.0,
+          "benefits": 45472.0
+        },
+        {
+          "sourceRow": 10167,
+          "position": "208299",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Davis, Tracie L",
+          "fte": 1.0,
+          "salary": 148951.0,
+          "fteSalary": 148951.0,
+          "benefits": 43319.0
+        },
+        {
+          "sourceRow": 13104,
+          "position": "299333",
+          "departmentId": "26921",
+          "department": "Disney II Magnet School",
+          "title": "Principal",
+          "name": "Speth, Kathleen E",
+          "fte": 1.0,
+          "salary": 153354.0,
+          "fteSalary": 153354.0,
+          "benefits": 44300.0
+        }
+      ],
+      "districtPositions": 42,
+      "networkPositions": 21,
+      "sha256": "e9447c5caeb1ee81245226ae21295c7b4ccc7267098ddf721a54777f693d6fc8"
+    },
+    "2021": {
+      "sourceRows": 43638,
+      "selectedPositions": 600,
+      "excludedVacancies": 28,
+      "matchedPrincipalPositions": 503,
+      "multiplePersonPositions": {},
+      "unmatchedPrincipals": [
+        {
+          "sourceRow": 38253,
+          "position": "605007",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Acting Principal",
+          "name": "Smith, Ericka M",
+          "fte": 1.0,
+          "salary": 133000.0,
+          "fteSalary": 133000.0,
+          "benefits": 30459.0
+        },
+        {
+          "sourceRow": 40037,
+          "position": "637326",
+          "departmentId": "26931",
+          "department": "CPS Virtual Academy",
+          "title": "Principal",
+          "name": "Bevis, Wayne J",
+          "fte": 1.0,
+          "salary": 163388.0,
+          "fteSalary": 163388.0,
+          "benefits": 46533.0
+        },
+        {
+          "sourceRow": 9758,
+          "position": "208299",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Davis, Tracie L",
+          "fte": 1.0,
+          "salary": 155850.0,
+          "fteSalary": 155850.0,
+          "benefits": 44855.0
+        },
+        {
+          "sourceRow": 38255,
+          "position": "605014",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Durr, Michael W",
+          "fte": 1.0,
+          "salary": 164173.0,
+          "fteSalary": 164173.0,
+          "benefits": 46708.0
+        },
+        {
+          "sourceRow": 34852,
+          "position": "595611",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Hines, Martell D",
+          "fte": 1.0,
+          "salary": 144591.0,
+          "fteSalary": 144591.0,
+          "benefits": 39457.0
+        },
+        {
+          "sourceRow": 37955,
+          "position": "604556",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Sanders, Leonetta C",
+          "fte": 1.0,
+          "salary": 162623.0,
+          "fteSalary": 162623.0,
+          "benefits": 46363.0
+        },
+        {
+          "sourceRow": 12576,
+          "position": "299333",
+          "departmentId": "26921",
+          "department": "Disney II Magnet School",
+          "title": "Principal",
+          "name": "Speth, Kathleen E",
+          "fte": 1.0,
+          "salary": 160341.0,
+          "fteSalary": 160341.0,
+          "benefits": 45855.0
+        },
+        {
+          "sourceRow": 930,
+          "position": "116703",
+          "departmentId": "24731",
+          "department": "William B Ogden School",
+          "title": "Principal",
+          "name": "Herrick, Devon",
+          "fte": 1.0,
+          "salary": 160341.0,
+          "fteSalary": 160341.0,
+          "benefits": 42648.0
+        }
+      ],
+      "districtPositions": 33,
+      "networkPositions": 28,
+      "sha256": "cbc41a3406050449f1a9ec01b5fb5d2cafdb05d7361d97ce77ec496506d2df20"
+    },
+    "2022": {
+      "sourceRows": 45069,
+      "selectedPositions": 603,
+      "excludedVacancies": 19,
+      "matchedPrincipalPositions": 504,
+      "multiplePersonPositions": {},
+      "unmatchedPrincipals": [
+        {
+          "sourceRow": 11802,
+          "position": "299333",
+          "departmentId": "26921",
+          "department": "Disney II Magnet School",
+          "title": "Interim Principal",
+          "name": "Rzodkiewicz, Iliana H",
+          "fte": 1.0,
+          "salary": 145000.0,
+          "fteSalary": 145000.0,
+          "benefits": 39540.0
+        },
+        {
+          "sourceRow": 39743,
+          "position": "637326",
+          "departmentId": "26931",
+          "department": "CPS Virtual Academy",
+          "title": "Principal",
+          "name": "Bevis, Wayne J",
+          "fte": 1.0,
+          "salary": 169496.0,
+          "fteSalary": 169496.0,
+          "benefits": 47893.0
+        },
+        {
+          "sourceRow": 9147,
+          "position": "208299",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Davis, Tracie L",
+          "fte": 1.0,
+          "salary": 160329.0,
+          "fteSalary": 160329.0,
+          "benefits": 45852.0
+        },
+        {
+          "sourceRow": 35232,
+          "position": "605014",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Durr, Michael W",
+          "fte": 1.0,
+          "salary": 167173.0,
+          "fteSalary": 167173.0,
+          "benefits": 47376.0
+        },
+        {
+          "sourceRow": 9148,
+          "position": "208301",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Morrow, Gerald J",
+          "fte": 1.0,
+          "salary": 167173.0,
+          "fteSalary": 167173.0,
+          "benefits": 47376.0
+        },
+        {
+          "sourceRow": 32225,
+          "position": "595611",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Nelson, Jamikka T",
+          "fte": 1.0,
+          "salary": 150323.0,
+          "fteSalary": 150323.0,
+          "benefits": 43625.0
+        },
+        {
+          "sourceRow": 35221,
+          "position": "604992",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Powers, Paul J",
+          "fte": 1.0,
+          "salary": 178417.0,
+          "fteSalary": 178417.0,
+          "benefits": 49879.0
+        },
+        {
+          "sourceRow": 847,
+          "position": "116703",
+          "departmentId": "24731",
+          "department": "William B Ogden School",
+          "title": "Principal",
+          "name": "Herrick, Devon",
+          "fte": 1.0,
+          "salary": 166388.0,
+          "fteSalary": 166388.0,
+          "benefits": 43873.0
+        }
+      ],
+      "districtPositions": 38,
+      "networkPositions": 34,
+      "sha256": "8da4fa4757ad6305a5d6f7d20e9bbc91761ecaf8e2571dada23e3464cb5dc6b9"
+    },
+    "2023": {
+      "sourceRows": 46721,
+      "selectedPositions": 610,
+      "excludedVacancies": 23,
+      "matchedPrincipalPositions": 505,
+      "multiplePersonPositions": {
+        "113267": 2
+      },
+      "unmatchedPrincipals": [
+        {
+          "sourceRow": 39308,
+          "position": "617852",
+          "departmentId": "47131",
+          "department": "New Bronzeville/Englewood HS",
+          "title": "Interim Principal",
+          "name": "Shelton, Christopher",
+          "fte": 1.0,
+          "salary": 140000.0,
+          "fteSalary": 140000.0,
+          "benefits": 38527.0
+        },
+        {
+          "sourceRow": 40171,
+          "position": "637326",
+          "departmentId": "26931",
+          "department": "CPS Virtual Academy",
+          "title": "Principal",
+          "name": "Bevis, Wayne J",
+          "fte": 1.0,
+          "salary": 175081.0,
+          "fteSalary": 175081.0,
+          "benefits": 49136.0
+        },
+        {
+          "sourceRow": 8734,
+          "position": "208299",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Davis, Tracie L",
+          "fte": 1.0,
+          "salary": 165822.0,
+          "fteSalary": 165822.0,
+          "benefits": 47075.0
+        },
+        {
+          "sourceRow": 8735,
+          "position": "208301",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Morrow, Gerald J",
+          "fte": 1.0,
+          "salary": 171173.0,
+          "fteSalary": 171173.0,
+          "benefits": 48266.0
+        },
+        {
+          "sourceRow": 29021,
+          "position": "590219",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Ross, Antonio D",
+          "fte": 1.0,
+          "salary": 172205.0,
+          "fteSalary": 172205.0,
+          "benefits": 48496.0
+        },
+        {
+          "sourceRow": 11254,
+          "position": "299333",
+          "departmentId": "26921",
+          "department": "Disney II Magnet School",
+          "title": "Principal",
+          "name": "Rzodkiewicz, Iliana H",
+          "fte": 1.0,
+          "salary": 153020.0,
+          "fteSalary": 153020.0,
+          "benefits": 41165.0
+        },
+        {
+          "sourceRow": 807,
+          "position": "116703",
+          "departmentId": "24731",
+          "department": "William B Ogden School",
+          "title": "Principal",
+          "name": "Herrick, Devon",
+          "fte": 1.0,
+          "salary": 173496.0,
+          "fteSalary": 173496.0,
+          "benefits": 45313.0
+        }
+      ],
+      "districtPositions": 40,
+      "networkPositions": 35,
+      "sha256": "9a37b55c76dceebe7e095f2877364c96382327b59193476fd9fea1554aed8c6f"
+    },
+    "2024": {
+      "sourceRows": 47768,
+      "selectedPositions": 607,
+      "excludedVacancies": 16,
+      "matchedPrincipalPositions": 506,
+      "multiplePersonPositions": {
+        "113267": 2
+      },
+      "unmatchedPrincipals": [
+        {
+          "sourceRow": 40995,
+          "position": "637326",
+          "departmentId": "26931",
+          "department": "CPS Virtual Academy",
+          "title": "Principal",
+          "name": "Bevis, Wayne J",
+          "fte": 1.0,
+          "salary": 176681.0,
+          "fteSalary": 176681.0,
+          "benefits": 49492.0
+        },
+        {
+          "sourceRow": 8152,
+          "position": "208301",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Hill, Dawn",
+          "fte": 1.0,
+          "salary": 167582.0,
+          "fteSalary": 167582.0,
+          "benefits": 35736.0
+        },
+        {
+          "sourceRow": 30940,
+          "position": "605014",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Novy, Kristin M",
+          "fte": 1.0,
+          "salary": 164590.0,
+          "fteSalary": 164590.0,
+          "benefits": 35279.0
+        },
+        {
+          "sourceRow": 10600,
+          "position": "299333",
+          "departmentId": "26921",
+          "department": "Disney II Magnet School",
+          "title": "Principal",
+          "name": "Rzodkiewicz, Iliana H",
+          "fte": 1.0,
+          "salary": 157161.0,
+          "fteSalary": 157161.0,
+          "benefits": 42004.0
+        },
+        {
+          "sourceRow": 772,
+          "position": "116703",
+          "departmentId": "24731",
+          "department": "Ogden International HS",
+          "title": "Principal",
+          "name": "Herrick, Devon",
+          "fte": 1.0,
+          "salary": 175081.0,
+          "fteSalary": 175081.0,
+          "benefits": 45634.0
+        }
+      ],
+      "districtPositions": 47,
+      "networkPositions": 33,
+      "sha256": "40b1d4bef5ff07b7e51c3f6f8d81cb34156aae09bbb35583670d3d6c2c94a0c3"
+    },
+    "2025": {
+      "sourceRows": 48806,
+      "selectedPositions": 612,
+      "excludedVacancies": 23,
+      "matchedPrincipalPositions": 507,
+      "multiplePersonPositions": {
+        "406683": 2
+      },
+      "unmatchedPrincipals": [
+        {
+          "sourceRow": 40441,
+          "position": "637326",
+          "departmentId": "26931",
+          "department": "CPS Virtual Academy",
+          "title": "Principal",
+          "name": "Bevis, Wayne J",
+          "fte": 1.0,
+          "salary": 192847.0,
+          "fteSalary": 192847.0,
+          "benefits": 53091.0
+        },
+        {
+          "sourceRow": 7939,
+          "position": "208301",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Hill, Dawn",
+          "fte": 1.0,
+          "salary": 182906.0,
+          "fteSalary": 182906.0,
+          "benefits": 38074.0
+        },
+        {
+          "sourceRow": 10327,
+          "position": "299333",
+          "departmentId": "26921",
+          "department": "Disney II Magnet School",
+          "title": "Principal",
+          "name": "Rzodkiewicz, Iliana H",
+          "fte": 1.0,
+          "salary": 174597.0,
+          "fteSalary": 174597.0,
+          "benefits": 45536.0
+        },
+        {
+          "sourceRow": 760,
+          "position": "116703",
+          "departmentId": "24731",
+          "department": "Ogden International HS",
+          "title": "Principal",
+          "name": "Herrick, Devon",
+          "fte": 1.0,
+          "salary": 191098.0,
+          "fteSalary": 191098.0,
+          "benefits": 48879.0
+        },
+        {
+          "sourceRow": 45820,
+          "position": "687671",
+          "departmentId": "02541",
+          "department": "Principal Quality",
+          "title": "Principal",
+          "name": "Bailenson, Kyla L",
+          "fte": 1.0,
+          "salary": 163961.0,
+          "fteSalary": 163961.0,
+          "benefits": 46661.0
+        },
+        {
+          "sourceRow": 45819,
+          "position": "687670",
+          "departmentId": "02541",
+          "department": "Principal Quality",
+          "title": "Principal",
+          "name": "Kornblau, Cassandra R",
+          "fte": 1.0,
+          "salary": 151424.0,
+          "fteSalary": 151424.0,
+          "benefits": 33270.0
+        },
+        {
+          "sourceRow": 45821,
+          "position": "687672",
+          "departmentId": "02541",
+          "department": "Principal Quality",
+          "title": "Principal",
+          "name": "Munoz, Cesar D",
+          "fte": 1.0,
+          "salary": 151424.0,
+          "fteSalary": 151424.0,
+          "benefits": 33270.0
+        }
+      ],
+      "districtPositions": 40,
+      "networkPositions": 35,
+      "sha256": "a88f8c3d9974b7e0f0ff4abfebb9a61683a7c54eb1e000937ec20aa124399ebe"
+    },
+    "2026": {
+      "sourceRows": 48769,
+      "selectedPositions": 610,
+      "excludedVacancies": 28,
+      "matchedPrincipalPositions": 505,
+      "multiplePersonPositions": {
+        "114670": 2
+      },
+      "unmatchedPrincipals": [
+        {
+          "sourceRow": 42598,
+          "position": "687670",
+          "departmentId": "23781",
+          "department": "Bartolome De Las Casas ES",
+          "title": "Principal",
+          "name": "Kornblau, Cassandra R",
+          "fte": 1.0,
+          "salary": 151424.0,
+          "fteSalary": 151424.0,
+          "benefits": 33270.0
+        },
+        {
+          "sourceRow": 37887,
+          "position": "637326",
+          "departmentId": "26931",
+          "department": "CPS Virtual Academy",
+          "title": "Principal",
+          "name": "Bevis, Wayne J",
+          "fte": 1.0,
+          "salary": 194613.0,
+          "fteSalary": 194613.0,
+          "benefits": 53484.0
+        },
+        {
+          "sourceRow": 42599,
+          "position": "687671",
+          "departmentId": "23691",
+          "department": "Carlos Fuentes Elem School",
+          "title": "Principal",
+          "name": "Bailenson, Kyla L",
+          "fte": 1.0,
+          "salary": 166916.0,
+          "fteSalary": 166916.0,
+          "benefits": 47319.0
+        },
+        {
+          "sourceRow": 43342,
+          "position": "690912",
+          "departmentId": "47141",
+          "department": "Chicago Arts High School",
+          "title": "Principal",
+          "name": "Fuess, Stuart C",
+          "fte": 1.0,
+          "salary": 155480.0,
+          "fteSalary": 155480.0,
+          "benefits": 33889.0
+        },
+        {
+          "sourceRow": 7680,
+          "position": "208301",
+          "departmentId": "12670",
+          "department": "City Wide Education General",
+          "title": "Principal",
+          "name": "Hill, Dawn",
+          "fte": 1.0,
+          "salary": 184573.0,
+          "fteSalary": 184573.0,
+          "benefits": 38329.0
+        },
+        {
+          "sourceRow": 10017,
+          "position": "299333",
+          "departmentId": "26921",
+          "department": "Disney II Magnet School",
+          "title": "Principal",
+          "name": "Rzodkiewicz, Iliana H",
+          "fte": 1.0,
+          "salary": 177765.0,
+          "fteSalary": 177765.0,
+          "benefits": 46178.0
+        },
+        {
+          "sourceRow": 42602,
+          "position": "687674",
+          "departmentId": "23701",
+          "department": "Esmeralda Santiago Elem Schl",
+          "title": "Principal",
+          "name": "Wilkie, Lauren",
+          "fte": 1.0,
+          "salary": 151424.0,
+          "fteSalary": 151424.0,
+          "benefits": 33270.0
+        },
+        {
+          "sourceRow": 741,
+          "position": "116703",
+          "departmentId": "24731",
+          "department": "Ogden International HS",
+          "title": "Principal",
+          "name": "Herrick, Devon",
+          "fte": 1.0,
+          "salary": 192847.0,
+          "fteSalary": 192847.0,
+          "benefits": 49234.0
+        },
+        {
+          "sourceRow": 42600,
+          "position": "687672",
+          "departmentId": "24211",
+          "department": "Rufino Tamayo Elem School",
+          "title": "Principal",
+          "name": "Munoz, Cesar D",
+          "fte": 1.0,
+          "salary": 151424.0,
+          "fteSalary": 151424.0,
+          "benefits": 33270.0
+        },
+        {
+          "sourceRow": 42601,
+          "position": "687673",
+          "departmentId": "24111",
+          "department": "Sandra Cisneros Elem School",
+          "title": "Principal",
+          "name": "Byrnes, Megan S",
+          "fte": 1.0,
+          "salary": 151424.0,
+          "fteSalary": 151424.0,
+          "benefits": 33270.0
+        }
+      ],
+      "districtPositions": 39,
+      "networkPositions": 28,
+      "sha256": "1325f1a1fdfee7929c7140c355bdca4b4fa19b9ac0f0bdce476c23fb5e686d66"
+    }
+  }
+}
