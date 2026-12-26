@@ -1,3 +1,4 @@
+import {statePrincipalPayPanel, stateDistrictPayPanel, hydrateStatePay, changeStatePay, moreStatePay} from './statePay';
 import {principalPayPanel, districtPayPanel, hydrateCpsPay, changeCpsPayYear} from './cpsPay';
 import {schoolEthnicityPanel, hydrateSchoolEthnicity, changeSchoolEthnicityYear} from './schoolEthnicity';
 import {cpsPanel, changeCpsYear} from './cpsPanel';
@@ -505,7 +506,8 @@ export async function startAtlas(root) {
         '</p><hr>' +
         btn('Browse schools →', 'browse()', false, 'choice') +
         (state === 'IL' ? btn('Compare spending', 'story()', false, 'choice') +
-          btn('CPS leadership pay →', 'leadershipPay()', false, 'choice') : '')
+          btn('CPS leadership pay →', 'leadershipPay()', false, 'choice') :
+          btn('District leadership pay →', 'leadershipPay()', false, 'choice'))
       : '<small>United States &nbsp; / &nbsp; Counties</small><h1>' +
         metrics[metric] +
         '</h1><p>' +
@@ -592,6 +594,11 @@ export async function startAtlas(root) {
   $('info').addEventListener('change', changeCpsYear);
   $('info').addEventListener('change', changeSchoolEthnicityYear);
   root.addEventListener('change', changeCpsPayYear);
+  root.addEventListener('change', changeStatePay);
+  root.addEventListener('input', (event) => {
+    if (event.target.matches('.state-pay .pay-search')) void changeStatePay(event);
+  });
+  root.addEventListener('click', moreStatePay);
   function detail() {
     const d = selection;
     if (!d) {
@@ -685,7 +692,7 @@ export async function startAtlas(root) {
             ),
           )
           .join('') +
-        cpsPanel(d.id, year) + schoolEthnicityPanel(d, year) + principalPayPanel(d) +
+        cpsPanel(d.id, year) + schoolEthnicityPanel(d, year) + principalPayPanel(d) + statePrincipalPayPanel(d) +
         '<p style="margin-top:12px" class=muted>' +
         (d.flagged?.[year] ? 'Reported ' + unit(d.flagged[year], 'cost') +
           ' per pupil. Outside the California review range, excluded from map and medians. ' : '') +
@@ -702,6 +709,7 @@ export async function startAtlas(root) {
     info.innerHTML = h;
     void hydrateSchoolEthnicity(info);
     void hydrateCpsPay(info);
+    void hydrateStatePay(info);
   }
   function dismiss() {
     selection = null;
@@ -905,9 +913,11 @@ export async function startAtlas(root) {
     $('dialog').showModal();
     $('dialog').scrollTop = 0;
   }
-  function leadershipPay() {
-    modal(districtPayPanel());
+  function leadershipPay(schoolId) {
+    const selectedSchool = schoolId || (selection && !selection.properties ? selection.id : '');
+    modal(state === 'IL' ? districtPayPanel() : stateDistrictPayPanel(state, selectedSchool));
     void hydrateCpsPay($('copy'));
+    void hydrateStatePay($('copy'));
   }
   function schoolRow(d) {
     return btn(

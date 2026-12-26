@@ -556,3 +556,15 @@ dialog::backdrop {
 #dialog .pay-amounts dd {font-size:17px}
 .pay-unmatched {margin-top:20px}
 .pay-unmatched summary {cursor:pointer; color:var(--mint); padding:8px 0}
+.state-pay {margin-top:22px; border-top:1px solid var(--line); padding-top:14px}
+.state-pay h3 {font-size:14px; margin:10px 0}
+.state-pay label {display:flex; align-items:center; justify-content:space-between; gap:12px; margin:12px 0}
+.state-pay select, .state-pay input {font:inherit; background:var(--bg); color:var(--mint); border:1px solid var(--line); border-radius:5px; padding:6px 8px; min-width:0; max-width:75%}
+.state-pay a {color:var(--mint)}
+.state-pay .pay-coverage, .pay-period {font-size:11px; color:var(--dim); line-height:1.5}
+.state-pay .pay-search-label {display:block}
+.state-pay .pay-search {display:block; width:100%; max-width:100%; margin-top:6px}
+#dialog .state-pay {margin-top:0; border:0; padding:0}
+#dialog .state-pay .pay-amounts dt {font-size:12px; min-height:16px}
+#dialog .state-pay .pay-amounts dd {font-size:17px}
+.state-pay .pay-amounts dd {font-size:12px}

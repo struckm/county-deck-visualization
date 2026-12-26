@@ -441,3 +441,56 @@ To rebuild, install `scripts/requirements-cps-pay.txt` in a Python environment a
 temporary directory. The importer records SHA-256 source hashes, source row numbers,
 excluded vacancies, unmatched records and reconciliation counts in
 `data/cps-leadership-pay/validation.json`.
+
+### Leadership pay in New York, California, Florida and Texas
+
+School details include a separate principal pay section. The school toolbar's
+**District leadership pay** view has district, reporting-year and role selectors,
+name/position search, and incremental record loading. Available years follow the
+selected district and default to its newest imported records. All records are individual
+employee rows or single-position disclosures. Averages and salary schedules are
+excluded. Missing benefits remain missing, and combined pay is calculated only
+when both pay and benefits are published. School assignment gaps are explicit;
+district records are never presented as the selected school's principal without
+an exact full school-name match inside an officially matched district.
+
+Coverage and reporting bases differ:
+
+- New York: NYSED single-position budget disclosures for 2018–19 through 2026–27.
+  Names are not published; principal and other administrator coverage is subject
+  to annual reporting thresholds. Big Five city districts and BOCES are excluded
+  from that source. NYC Open Data supplies named annual base-rate records for
+  fiscal years ending 2018–2025, grouped citywide because school assignments and
+  benefits are not in the payroll file. The reporting period is shown per record;
+  a numeric year selector does not imply the two sources use the same period.
+- California: State Controller GCC individual K–12 employee-position rows for
+  calendar years 2024 and 2025. Names are not published. Reported wages include
+  other pay and may reflect part-year work. Benefit contributions are retirement
+  plus health and can include pension unfunded-liability costs. Participation is
+  voluntary; coverage is incomplete. Anonymous rows are preserved separately,
+  never averaged, summed across people, or treated as named appointments.
+- Texas: named TEA superintendent fall-snapshot records for 2018–19 through
+  2025–26. Scheduled base pay can be budgeted if the scheduled amount is unknown.
+  A reported zero means not submitted and is treated as missing, following TEA's
+  definition. FTE pay and supplemental pay are separate fields, never benefits.
+  Individual principal pay and benefit amounts are gaps; TEA staff averages are
+  deliberately excluded.
+- Florida: an explicit coverage gap. No individual payroll records are imported
+  in this release; the reviewed statewide FDOE staff files contain averages.
+  The year selector is disabled with **No individual records**, rather than
+  presenting averages, placeholders or estimates as individual compensation.
+
+NCES CCD 2024 district directory IDs join schools to state district IDs. California
+employers match unique official district names within a county; ambiguous employers
+remain browsable without a school association. Other districts use exact state
+IDs. Current district crosswalks do not reconstruct historical school transfers.
+Missing employer, school, role or year records do not imply zero compensation.
+
+Sources and download URLs are in `data/state-leadership-pay/sources.json`; hashes
+and imported coverage counts are in `validation.json` in the same directory.
+Install `scripts/requirements-state-pay.txt`, run
+`python3 scripts/fetch-state-leadership-pay.py --raw-dir <cache>`, download the two
+California GCC archives through the public Downloads page, then run
+`python3 scripts/build-state-leadership-pay.py --raw-dir <cache> --california-dir <zip-directory>`.
+Raw payroll and directory files remain in the cache; only requested leadership
+records are included in the published state JSON files, loaded on demand.

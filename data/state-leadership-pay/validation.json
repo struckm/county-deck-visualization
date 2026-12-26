@@ -1,0 +1,175 @@
+{
+  "policy": "Individual records only. No averages, salary schedules, inferred benefits, fuzzy school matches or imputed salaries.",
+  "files": {
+    "ny-lea-1.json": {
+      "url": "https://educationdata.urban.org/api/v1/school-districts/ccd/directory/2024/?fips=36&per_page=1000",
+      "sha256": "b86b7455fa58926543c52520afe122d00ffc779c7d67874cad81e5665f04895b"
+    },
+    "ny-lea-probe.json": {
+      "url": "https://educationdata.urban.org/api/v1/school-districts/ccd/directory/2024/?fips=36&per_page=1000",
+      "sha256": "b86b7455fa58926543c52520afe122d00ffc779c7d67874cad81e5665f04895b"
+    },
+    "ca-lea-1.json": {
+      "url": "https://educationdata.urban.org/api/v1/school-districts/ccd/directory/2024/?fips=6&per_page=1000",
+      "sha256": "5279a62c48dca3ad17d69f6fd9d4b40522abc10f0055cebbf8aabbc15a27c43c"
+    },
+    "fl-lea-1.json": {
+      "url": "https://educationdata.urban.org/api/v1/school-districts/ccd/directory/2024/?fips=12&per_page=1000",
+      "sha256": "90afd9f5f81cc55ce12f2bc46a459a64d8f874ceccc15906c232b6cc75cfad10"
+    },
+    "tx-lea-1.json": {
+      "url": "https://educationdata.urban.org/api/v1/school-districts/ccd/directory/2024/?fips=48&per_page=1000",
+      "sha256": "60c816c9068ded034c7e2bdce303d162d0501a0f2824b6fa82f46529c8f36efd"
+    },
+    "ny-2018.xlsx": {
+      "url": "https://www.p12.nysed.gov/mgtserv/admincomp/2018-19AdminCompData5_11_18FinalPOST.xlsx",
+      "sha256": "53baba1947ab43284897a909b94694db68d5925afb51b0f1d45c6da41896d0b2"
+    },
+    "ny-2019.xlsx": {
+      "url": "https://www.p12.nysed.gov/mgtserv/admincomp/2019-20AdminCompData5_15_19_POST.xlsx",
+      "sha256": "3de72623db5e6a437d477797d5b167a84c568403da9e0357212318db0d2b184a"
+    },
+    "ny-2020.xlsx": {
+      "url": "https://www.p12.nysed.gov/mgtserv/admincomp/docs/2020-21-admin-comp-data.xlsx",
+      "sha256": "429c4d5a21baefe816f9f25060a26fa5f39257bcf117f88dfce85f4e91d9c6d7"
+    },
+    "ny-2021.xlsx": {
+      "url": "https://www.p12.nysed.gov/mgtserv/admincomp/docs/2021-22_Admin_Comp_Data.xlsx",
+      "sha256": "a5dfbb1a9224dee666cac3ba2aae228eff6c46bf337e47406c6f741c008b240e"
+    },
+    "ny-2022.xlsx": {
+      "url": "https://www.p12.nysed.gov/mgtserv/admincomp/docs/2022-23_Admin_Comp_Data.xlsx",
+      "sha256": "99b6f32fc20f7271ccea792ece2b9b7d4c282b26fd5b9270ab4d1c8328af5184"
+    },
+    "ny-2023.xlsx": {
+      "url": "https://www.p12.nysed.gov/mgtserv/admincomp/docs/2023-24_Admin_Comp_Data.xlsx",
+      "sha256": "cf9f88723e57d8a65d51494098e44e5a66478a030e9f8d7d878b3248227c9848"
+    },
+    "ny-2024.xlsx": {
+      "url": "https://www.p12.nysed.gov/mgtserv/admincomp/docs/2024-25-admin-comp-data.xlsx",
+      "sha256": "cbfd3d7a055bc87f83d1f4550ffffefefce16d62415021aee4b5ced5d4bbbf0d"
+    },
+    "ny-2025.xlsx": {
+      "url": "https://www.p12.nysed.gov/mgtserv/admincomp/docs/2025-26-admin-comp-data.xlsx",
+      "sha256": "a8e83d703804228bfb72d3c75c62c2476c2a158bc4ea335564d5947ad66d1de3"
+    },
+    "ny-2026.xlsx": {
+      "url": "https://www.p12.nysed.gov/mgtserv/admincomp/docs/2026-27-admin-comp-data.xlsx",
+      "sha256": "3ed3a18e5546828a98fc6479c0cd608fe0dcdb6bc63a4e31ede2b9eee90d4b4a"
+    },
+    "nyc-payroll.json": {
+      "url": "https://data.cityofnewyork.us/resource/k397-673e.json",
+      "sha256": "b96f5cdde6f55da8a9734a5a9cea64ec3805e4c62e22ddb9baee019db1918db6"
+    },
+    "tx-supt-2018.csv": {
+      "url": "https://rptsvr1.tea.texas.gov/adhocrpt/adpea.html",
+      "sha256": "6132390c0e01c5b48d8e88eaac7ae6fbae66e685edfbf4381f06c37c60bc7b41"
+    },
+    "tx-supt-2019.csv": {
+      "url": "https://rptsvr1.tea.texas.gov/adhocrpt/adpea.html",
+      "sha256": "d7378fcdfb5929b1cf7de8d0f76d6a7c6fe39720800d14a478d69033c572cdc5"
+    },
+    "tx-supt-2020.csv": {
+      "url": "https://rptsvr1.tea.texas.gov/adhocrpt/adpea.html",
+      "sha256": "8bc15eff771ffa41fda6dae2f373a75514da47873bee8637bf47f9062afa6097"
+    },
+    "tx-supt-2021.csv": {
+      "url": "https://rptsvr1.tea.texas.gov/adhocrpt/adpea.html",
+      "sha256": "ba90a5115b2813d49dc2cb7974b0d9a0b5cebfb2cad0bf594c45135a1441e816"
+    },
+    "tx-supt-2022.csv": {
+      "url": "https://rptsvr1.tea.texas.gov/adhocrpt/adpea.html",
+      "sha256": "c278bf0fe82d9b5cf3e35c09d2bd59cdafa3fbab48af2f8613dd4565d22569ca"
+    },
+    "tx-supt-2023.csv": {
+      "url": "https://rptsvr1.tea.texas.gov/adhocrpt/adpea.html",
+      "sha256": "5265403fe1c7544914f194285fb031ac99fbfcc30cc7bdb9813eae2a4cf36944"
+    },
+    "tx-supt-2024.csv": {
+      "url": "https://rptsvr1.tea.texas.gov/adhocrpt/adpea.html",
+      "sha256": "701a117327202b03b23165aff4a816a1fba0e6cb939f11f6e6efaa7e24472bee"
+    },
+    "tx-supt-2025.csv": {
+      "url": "https://rptsvr1.tea.texas.gov/adhocrpt/adpea.html",
+      "sha256": "8913bbdeb4612854609ec210e86db44c425d5ea3d87e44705903728ff53d9b24"
+    },
+    "2024_K12Education.zip": {
+      "url": "https://gcc.sco.ca.gov/RawExport/2024_K12Education.zip",
+      "sha256": "2bfc1c4e62660c6c836d0c7279aeaa589222ef6b7f3e728d4e6f6a73ac5ee491"
+    },
+    "2025_K12Education.zip": {
+      "url": "https://gcc.sco.ca.gov/RawExport/2025_K12Education.zip",
+      "sha256": "3d0a31e25c4b66f49cbe8b13b073de3eb1ed75ef8ab21a14e2d489e164f1f641"
+    }
+  },
+  "counts": {
+    "ny": {
+      "years": [
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "districts": 673,
+      "matchedSchools": 4261,
+      "principals": 24954,
+      "leaders": 15554,
+      "exactSchoolRecords": 44
+    },
+    "ca": {
+      "years": [
+        2024,
+        2025
+      ],
+      "districts": 530,
+      "matchedSchools": 5020,
+      "principals": 8638,
+      "leaders": 3916,
+      "exactSchoolRecords": 1456
+    },
+    "fl": {
+      "years": [],
+      "districts": 84,
+      "matchedSchools": 4186,
+      "principals": 0,
+      "leaders": 0,
+      "exactSchoolRecords": 0
+    },
+    "tx": {
+      "years": [
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "districts": 1227,
+      "matchedSchools": 9185,
+      "principals": 0,
+      "leaders": 9765,
+      "exactSchoolRecords": 0
+    }
+  },
+  "mapping": {
+    "ny": {
+      "ambiguousFederalDistricts": {}
+    },
+    "ca": {
+      "ambiguousFederalDistricts": {}
+    },
+    "fl": {
+      "ambiguousFederalDistricts": {}
+    },
+    "tx": {
+      "ambiguousFederalDistricts": {}
+    }
+  }
+}

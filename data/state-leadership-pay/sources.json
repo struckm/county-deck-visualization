@@ -1,0 +1,39 @@
+{
+  "policy": "Individual employee/position records only. Averages excluded. Missing benefits remain null.",
+  "ny": {
+    "2018": "https://www.p12.nysed.gov/mgtserv/admincomp/2018-19AdminCompData5_11_18FinalPOST.xlsx",
+    "2019": "https://www.p12.nysed.gov/mgtserv/admincomp/2019-20AdminCompData5_15_19_POST.xlsx",
+    "2020": "https://www.p12.nysed.gov/mgtserv/admincomp/docs/2020-21-admin-comp-data.xlsx",
+    "2021": "https://www.p12.nysed.gov/mgtserv/admincomp/docs/2021-22_Admin_Comp_Data.xlsx",
+    "2022": "https://www.p12.nysed.gov/mgtserv/admincomp/docs/2022-23_Admin_Comp_Data.xlsx",
+    "2023": "https://www.p12.nysed.gov/mgtserv/admincomp/docs/2023-24_Admin_Comp_Data.xlsx",
+    "2024": "https://www.p12.nysed.gov/mgtserv/admincomp/docs/2024-25-admin-comp-data.xlsx",
+    "2025": "https://www.p12.nysed.gov/mgtserv/admincomp/docs/2025-26-admin-comp-data.xlsx",
+    "2026": "https://www.p12.nysed.gov/mgtserv/admincomp/docs/2026-27-admin-comp-data.xlsx"
+  },
+  "nycPayroll": "https://data.cityofnewyork.us/resource/k397-673e.json?%24where=fiscal_year+%3E%3D+%272018%27+AND+%28agency_name+like+%27%25ED%25%27%29+AND+%28title_description+%3D+%27PRINCIPAL%27+OR+title_description+like+%27%25SUPERINTENDENT%25%27+OR+title_description+like+%27%25CHANCELLOR%25%27+OR+title_description+like+%27%25CHIEF%25%27%29&%24limit=50000&%24order=fiscal_year%2Ctitle_description%2Clast_name%2Cfirst_name",
+  "ca": {
+    "2024": "https://gcc.sco.ca.gov/RawExport/2024_K12Education.zip",
+    "2025": "https://gcc.sco.ca.gov/RawExport/2025_K12Education.zip"
+  },
+  "tx": {
+    "2018": "https://rptsvr1.tea.texas.gov/cgi/sas/broker?_service=marykay&_program=adhoc.addispatch.sas&major=pe&minor=a&_debug=0&loop=1&linespg=60&charsln=120&endyear=19&selsumm=sd&key=&grouping=distname&format=C",
+    "2019": "https://rptsvr1.tea.texas.gov/cgi/sas/broker?_service=marykay&_program=adhoc.addispatch.sas&major=pe&minor=a&_debug=0&loop=1&linespg=60&charsln=120&endyear=20&selsumm=sd&key=&grouping=distname&format=C",
+    "2020": "https://rptsvr1.tea.texas.gov/cgi/sas/broker?_service=marykay&_program=adhoc.addispatch.sas&major=pe&minor=a&_debug=0&loop=1&linespg=60&charsln=120&endyear=21&selsumm=sd&key=&grouping=distname&format=C",
+    "2021": "https://rptsvr1.tea.texas.gov/cgi/sas/broker?_service=marykay&_program=adhoc.addispatch.sas&major=pe&minor=a&_debug=0&loop=1&linespg=60&charsln=120&endyear=22&selsumm=sd&key=&grouping=distname&format=C",
+    "2022": "https://rptsvr1.tea.texas.gov/cgi/sas/broker?_service=marykay&_program=adhoc.addispatch.sas&major=pe&minor=a&_debug=0&loop=1&linespg=60&charsln=120&endyear=23&selsumm=sd&key=&grouping=distname&format=C",
+    "2023": "https://rptsvr1.tea.texas.gov/cgi/sas/broker?_service=marykay&_program=adhoc.addispatch.sas&major=pe&minor=a&_debug=0&loop=1&linespg=60&charsln=120&endyear=24&selsumm=sd&key=&grouping=distname&format=C",
+    "2024": "https://rptsvr1.tea.texas.gov/cgi/sas/broker?_service=marykay&_program=adhoc.addispatch.sas&major=pe&minor=a&_debug=0&loop=1&linespg=60&charsln=120&endyear=25&selsumm=sd&key=&grouping=distname&format=C",
+    "2025": "https://rptsvr1.tea.texas.gov/cgi/sas/broker?_service=marykay&_program=adhoc.addispatch.sas&major=pe&minor=a&_debug=0&loop=1&linespg=60&charsln=120&endyear=26&selsumm=sd&key=&grouping=distname&format=C"
+  },
+  "directory": {
+    "ny": "https://educationdata.urban.org/api/v1/school-districts/ccd/directory/2024/?fips=36&per_page=1000",
+    "ca": "https://educationdata.urban.org/api/v1/school-districts/ccd/directory/2024/?fips=6&per_page=1000",
+    "tx": "https://educationdata.urban.org/api/v1/school-districts/ccd/directory/2024/?fips=48&per_page=1000",
+    "fl": "https://educationdata.urban.org/api/v1/school-districts/ccd/directory/2024/?fips=12&per_page=1000"
+  },
+  "fl": {
+    "status": "No individual payroll imported; statewide averages excluded",
+    "reviewedSource": "https://www.fldoe.org/accountability/data-sys/edu-info-accountability-services/pk-12-public-school-data-pubs-reports/staff.stml"
+  }
+}
